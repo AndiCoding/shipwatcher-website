@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}   # a merged pull request's cleanup runs on main's ref: keep it out of main's group
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never stop halfway through publishing main
 permissions:
   contents: read
