@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Temporary mark until the app icon is chosen. -->
+  <rect width="24" height="24" rx="5" fill="#0b1d30"/>
+  <g transform="translate(3 3)" fill="none" stroke="#f6dc98" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 16V2.8h12M4 6.6l3.6-3.8M1.8 16h4.4M12.2 2.8v3.6"/>
+    <rect x="8" y="6.6" width="8.6" height="5.2" rx=".8" fill="#f6dc98" stroke="none"/>
+  </g>
+</svg>
