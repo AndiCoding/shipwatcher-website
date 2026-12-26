@@ -12,11 +12,12 @@ const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
 
 // Opens the page and collects everything that must stay empty.
 async function open(page, url = '/') {
-  const seen = { errors: [], requests: [], bytes: [] };
+  const seen = { errors: [], requests: [], responses: [] };
   page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') seen.errors.push(message.text()); });
   page.on('pageerror', (error) => seen.errors.push(error.message));
   page.on('request', (request) => seen.requests.push(request.url()));
-  page.on('response', (response) => seen.bytes.push(response.body().then((body) => body.length)));
+  // Only the responses, not their contents: a read still going when the test ends would fail it.
+  page.on('response', (response) => seen.responses.push(response));
   await page.addInitScript(() => {
     window.violations = [];
     document.addEventListener('securitypolicyviolation', (event) => window.violations.push(`${event.violatedDirective} ${event.blockedURI}`));
@@ -240,8 +241,9 @@ test('the share picture is 1200 by 630', () => {
 test('weighs under 300 KB', async ({ page }) => {
   const seen = await open(page);
   await page.waitForLoadState('networkidle');
-  const total = (await Promise.all(seen.bytes)).reduce((sum, size) => sum + size, 0);
-  console.log(`page weight: ${(total / 1024).toFixed(1)} KB in ${seen.bytes.length} files`);
+  const sizes = await Promise.all(seen.responses.map(async (response) => (await response.body()).length));
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  console.log(`page weight: ${(total / 1024).toFixed(1)} KB in ${sizes.length} files`);
   expect(total).toBeLessThan(300 * 1024);
 });
 
