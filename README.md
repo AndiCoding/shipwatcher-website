@@ -23,10 +23,14 @@ When it changes, replace it here and in:
 - `public/index.html` (the two "Watch on GitHub" buttons)
 - `tests/site.spec.js` (the `REPO` constant, which checks every GitHub link on the page and in `404.html`)
 
-## Going live (not set up yet)
-Nothing is deployed yet.
-1. Create an Azure Static Web App (app location `public`, no build) and a workflow that deploys from `main`.
-2. Point shipwatcher.app at it (DNS at Cloudflare).
+## Publishing
+The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:
+- `main` becomes the live site.
+- A pull request gets a preview, with its address in a comment. Anyone with the address can open it. It is removed when the pull request closes.
+
+The repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN` holds the site's deployment token (Azure portal: the site, then Manage deployment token). DNS for shipwatcher.app is at Cloudflare, with "DNS only" records.
+
+To undo a change, revert it on `main`.
 
 ## First release
 - Add to `staticwebapp.config.json` a `routes` entry that sends `/download/mac` with status 302 to the newest `.dmg` on GitHub Releases, and `/download/windows` the same when it exists.
