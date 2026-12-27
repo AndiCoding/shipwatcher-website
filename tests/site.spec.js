@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 
 // The one place in the tests for the repository address. See README.md when it moves.
-const REPO = 'https://github.com/shipwatcher/Shipwatcher';
+const REPO = 'https://github.com/AndiCoding/Shipwatcher';
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
