@@ -1,6 +1,6 @@
 # Shipwatcher website
 
-The page for shipwatcher.app. The app itself is at https://github.com/shipwatcher/Shipwatcher. Plain HTML and CSS with one small script; there is no build step. The files in `public/` are exactly what gets published.
+The page for shipwatcher.app. The app itself is at https://github.com/AndiCoding/Shipwatcher. Plain HTML and CSS with one small script; there is no build step. The files in `public/` are exactly what gets published.
 
 ## Run and test
 ```
