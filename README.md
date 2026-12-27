@@ -20,8 +20,10 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 
 ## The app's repository address
 When it changes, replace it here and in:
-- `public/index.html` (the two "Watch on GitHub" buttons)
+- `public/index.html` (the two "Install on your Mac" buttons, which point to the install steps in the app's README)
 - `tests/site.spec.js` (the `REPO` constant, which checks every GitHub link on the page and in `404.html`)
+
+The buttons end in `#install-update-or-fix`, so renaming that heading in the app's README breaks them.
 
 ## Publishing
 The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:
@@ -32,10 +34,10 @@ The repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN` holds the site's deploym
 
 To undo a change, revert it on `main`.
 
-## First release
+## When there is a .dmg
+The page says an early version is out and points to the install steps. Still to do when a release has a `.dmg`:
 - Add to `staticwebapp.config.json` a `routes` entry that sends `/download/mac` with status 302 to the newest `.dmg` on GitHub Releases, and `/download/windows` the same when it exists.
 - Make downloading the main button, matching the visitor's computer, with a visible link to the other one.
-- Update the texts that say it is not out yet.
 
 ## Licenses
 The heading font is Barlow Condensed, under the SIL Open Font License (`public/fonts/OFL.txt`).
