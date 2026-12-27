@@ -6,6 +6,8 @@ const { AxeBuilder } = require('@axe-core/playwright');
 
 // The one place in the tests for the repository address. See README.md when it moves.
 const REPO = 'https://github.com/AndiCoding/Shipwatcher';
+// Every link on the site leads to the install steps in the app's README.
+const INSTALL = `${REPO}#install-update-or-fix`;
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
@@ -257,7 +259,7 @@ test('the content policy allows only this site, with nothing inline', () => {
   }
 });
 
-test('links lead somewhere, and every GitHub link uses the one repository address', async ({ page, request }) => {
+test('links lead somewhere, and every GitHub link goes to the install steps', async ({ page, request }) => {
   const github = [];
   for (const url of ['/', '/404.html']) {
     await page.goto(url);
@@ -269,7 +271,16 @@ test('links lead somewhere, and every GitHub link uses the one repository addres
     }
   }
   expect(github.length).toBeGreaterThan(0);
-  expect([...new Set(github)]).toEqual([REPO]);
+  expect([...new Set(github)]).toEqual([INSTALL]);
+});
+
+test('says an early version is out, and both buttons lead to the install steps', async ({ page }) => {
+  await open(page);
+  // All of the text, so a note hidden on this device counts too.
+  expect(await page.locator('body').textContent()).not.toMatch(/isn’t out yet|not released yet|can’t be downloaded/i);
+  const buttons = page.locator('a.cta');
+  await expect(buttons).toHaveText(['Install on your Mac', 'Install on your Mac']);
+  for (const button of await buttons.all()) await expect(button).toHaveAttribute('href', INSTALL);
 });
 
 test('an unknown address gets the 404 page, styled', async ({ page }) => {
@@ -401,7 +412,7 @@ test('the 14:07 list says what the real run list says', async ({ page }) => {
 test('says which Macs the app is for', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('row', { name: /The Mac app/ }).locator('td'))
-    .toHaveText('For Macs with Apple silicon and macOS 14 or later. Not released yet');
+    .toHaveText('For Macs with Apple silicon and macOS 14 or later. Early version');
 });
 
 test('headings have room above the text below them', async ({ page }) => {
