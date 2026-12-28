@@ -3,335 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipwatcher: close the pipeline tabs</title>
-<meta name="description" content="All the projects you work on, in one list at the corner of your screen. Shipwatcher shows what’s running, what passed and what failed, so you don’t have to click through one repo page after another.">
+<title>Shipwatcher: see if your change works</title>
+<meta name="description" content="Shipwatcher shows your GitHub Actions runs in the Mac menu bar, so you quickly see what passed and what failed.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shipwatcher.app/">
-<meta property="og:title" content="Shipwatcher: close the pipeline tabs">
-<meta property="og:description" content="All the projects you work on, in one list at the corner of your screen.">
+<meta property="og:title" content="Shipwatcher: see if your change works">
+<meta property="og:description" content="Shipwatcher shows your GitHub Actions runs in the Mac menu bar, so you quickly see what passed and what failed.">
 <meta property="og:image" content="https://shipwatcher.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Close the pipeline tabs. A harbor crane lifts Shipwatcher’s list of runs.">
+<meta property="og:image:alt" content="See if your change works. Shipwatcher’s list of runs in the Mac menu bar, all passed.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Shipwatcher: close the pipeline tabs">
-<meta name="twitter:description" content="All the projects you work on, in one list at the corner of your screen.">
+<meta name="twitter:title" content="Shipwatcher: see if your change works">
+<meta name="twitter:description" content="Shipwatcher shows your GitHub Actions runs in the Mac menu bar, so you quickly see what passed and what failed.">
 <meta name="twitter:image" content="https://shipwatcher.app/images/share.png">
-<meta name="theme-color" content="#7aa6c2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050f1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111214">
 <link rel="canonical" href="https://shipwatcher.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/device.js"></script>
+<script src="/demo.js" defer></script>
 </head>
 <body>
 
-<!-- Icons and the small editor picture, each drawn once and reused below -->
+<!-- Icons, each drawn once and reused below -->
 <svg class="symbols" aria-hidden="true">
 <symbol id="icon-crane" viewBox="0 0 18 18"><path d="M4 16V2.8h12M4 6.6l3.6-3.8M1.8 16h4.4M12.2 2.8v3.6"/><rect x="8" y="6.6" width="8.6" height="5.2" rx=".8" fill="currentColor" stroke="none"/></symbol>
 <symbol id="icon-ok" viewBox="0 0 10 10"><path d="M2 5.4 4.2 7.6 8 2.8"/></symbol>
-<symbol id="icon-bad" viewBox="0 0 10 10"><path d="M2.4 2.4l5.2 5.2M7.6 2.4 2.4 7.6"/></symbol>
 <symbol id="icon-system" viewBox="0 0 54 16"><path d="M2 6.500a9 9 0 0 1 14 0M5 9.500a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><circle cx="9" cy="12.500" r="1.500"/><rect x="28.800" y="3.800" width="20" height="9.400" rx="2.600" fill="none" stroke="currentColor" stroke-width="1.300"/><rect x="30.800" y="5.800" width="13" height="5.400" rx="1"/><rect x="50.300" y="6.800" width="1.600" height="3.400" rx=".8"/></symbol>
-<defs><g id="editor"><rect width="210" height="3000" rx="8" fill="#16222f"/><path d="M0 16h210" stroke="#ffffff1f"/><rect x="16" y="26" width="62" height="4" rx="2" fill="#8fb8dd"/><rect x="28" y="39" width="104" height="4" rx="2" fill="#c3cfda"/><rect x="28" y="52" width="78" height="4" rx="2" fill="#d9b56a"/><rect x="40" y="65" width="92" height="4" rx="2" fill="#c3cfda"/><rect x="40" y="78" width="56" height="4" rx="2" fill="#86b79c"/><rect x="28" y="91" width="34" height="4" rx="2" fill="#c3cfda"/><rect x="16" y="104" width="14" height="4" rx="2" fill="#8fb8dd"/><rect x="16" y="117" width="84" height="4" rx="2" fill="#c3cfda"/><rect x="28" y="130" width="66" height="4" rx="2" fill="#d9b56a"/><rect x="28" y="143" width="98" height="4" rx="2" fill="#c3cfda"/></g></defs>
 </svg>
 
-<header class="wrap top"><span class="brand"><svg class="crane" viewBox="0 0 18 18" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</span></header>
+<header class="wrap"><p class="brand"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</p></header>
 
 <main>
-<div class="harbor">
-<div class="wrap">
-<div class="harbor-words">
-<h1>Close the pipe&shy;line tabs</h1>
-<p class="lead">All the projects you work on, in one list at the corner of your screen. Shipwatcher shows what’s running, what passed and what failed, so you don’t have to click through one repo page after another.</p>
-<a class="cta" href="https://github.com/AndiCoding/Shipwatcher#install-update-or-fix">Install on your Mac</a>
-<p class="note">
-<span data-note class="on-mac">Starts with GitHub Actions on the Mac. GitLab, Bitbucket and Windows are planned.</span>
-<span data-note class="on-windows">Starts with GitHub Actions on the Mac. A Windows app, GitLab and Bitbucket are planned.</span>
-<span data-note class="on-phone">Shipwatcher is an app for your computer. It starts with GitHub Actions on the Mac. GitLab, Bitbucket and Windows are planned.</span>
-An early version is out. You install it with a few commands in Terminal.</p>
-</div>
-</div>
-<div class="scene">
-<!-- The harbor, back to front. Colors are the f- (fill) and s- (stroke) classes in style.css. "solid" marks what no text may lie on. -->
-<svg viewBox="0 0 1440 940" aria-hidden="true">
-<defs>
-        <radialGradient id="glow"><stop class="st-sun" stop-opacity=".95"/><stop offset=".35" class="st-sky3" stop-opacity=".6"/><stop offset="1" class="st-sky3" stop-opacity="0"/></radialGradient>
-        <linearGradient id="water" x2="0" y2="1"><stop class="st-water1"/><stop offset=".8" class="st-water2"/></linearGradient>
-        <pattern id="ribs" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1.500 0V8" stroke="#000" stroke-opacity=".2" stroke-width="2.500"/><path d="M4.500 0V8" stroke="#fff" stroke-opacity=".13" stroke-width="1.500"/></pattern>
-</defs>
-<circle cx="1226" cy="548" r="330" fill="url(#glow)"/>
-<circle cx="1226" cy="552" r="44" class="f-sun"/>
-<path d="M-1200 612V566C-900 540-700 574-420 560S-60 520 160 548 420 572 640 552 940 516 1160 548 1500 580 1700 556 2300 530 2700 566V612Z" class="shore f-shore"/>
-<g class="solid far-cranes">
-<path d="M-150 612V550M-128 612V550M-208 562H-106M-139 528L-200 562M-139 528L-108 562M-139 528V562" class="s-far" stroke-width="4" fill="none"/>
-<path d="M20 612V540.7M45.3 612V540.7M-46.7 554.5H70.6M32.65 515.4L-37.5 554.5M32.65 515.4L68.3 554.5M32.65 515.4V554.5" class="s-far" stroke-width="4.6" fill="none"/>
-<path d="M640 612V554.96M660.24 612V554.96M586.64 566H680.48M650.12 534.72L594 566M650.12 534.72L678.64 566M650.12 534.72V566" class="s-far" stroke-width="3.68" fill="none"/>
-<path d="M1000 612V562.4M1017.6 612V562.4M953.6 572H1035.2M1008.8 544.8L960 572M1008.8 544.8L1033.6 572M1008.8 544.8V572" class="s-far" stroke-width="3.2" fill="none"/>
-<path d="M1540 612V543.8M1564.2 612V543.8M1476.2 557H1588.4M1552.1 519.6L1485 557M1552.1 519.6L1586.2 557M1552.1 519.6V557" class="s-far" stroke-width="4.4" fill="none"/>
-<path d="M1690 612V550M1712 612V550M1632 562H1734M1701 528L1640 562M1701 528L1732 562M1701 528V562" class="s-far" stroke-width="4" fill="none"/>
-</g>
-<g class="solid" opacity=".9"><rect x="700" y="584" width="25" height="22" class="f-mid" /><rect x="727" y="573" width="25" height="33" class="f-mid" /><rect x="754" y="573" width="25" height="33" class="f-mid" /><rect x="781" y="562" width="25" height="44" class="f-mid" /><rect x="808" y="573" width="25" height="33" class="f-mid" /><rect x="835" y="562" width="25" height="44" class="f-mid" /><rect x="862" y="584" width="25" height="22" class="f-mid" /><rect x="889" y="573" width="25" height="33" class="f-mid" /><rect x="916" y="584" width="25" height="22" class="f-mid" /><rect x="958" y="556" width="26" height="50" class="f-mid" /><path d="M676 604H1004L990 630H698Z" class="f-mid"/></g>
-<rect class="sea" x="-1200" y="612" width="3900" height="400" fill="url(#water)"/>
-<rect x="-402" y="673" width="65" height="1.6" rx="1.5" class="f-sky2" opacity="0.23"/>
-<rect x="868" y="624" width="34" height="1.1" rx="1.5" class="f-sky2" opacity="0.17"/>
-<rect x="775" y="622" width="33" height="1.0" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="-669" y="704" width="84" height="1.9" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="1829" y="701" width="83" height="1.8" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="1171" y="650" width="50" height="1.3" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="409" y="750" width="113" height="2.3" rx="1.5" class="f-sky2" opacity="0.30"/>
-<rect x="1933" y="621" width="32" height="1.0" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="-511" y="634" width="40" height="1.2" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="-304" y="839" width="170" height="3.2" rx="1.5" class="f-sky2" opacity="0.22"/>
-<rect x="329" y="771" width="127" height="2.5" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="-703" y="623" width="33" height="1.0" rx="1.5" class="f-sky2" opacity="0.14"/>
-<rect x="511" y="786" width="137" height="2.7" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="596" y="752" width="115" height="2.3" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="1407" y="830" width="165" height="3.1" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="833" y="749" width="113" height="2.3" rx="1.5" class="f-sky2" opacity="0.28"/>
-<rect x="50" y="805" width="148" height="2.9" rx="1.5" class="f-sky2" opacity="0.30"/>
-<rect x="480" y="630" width="38" height="1.1" rx="1.5" class="f-sky2" opacity="0.25"/>
-<rect x="714" y="636" width="41" height="1.2" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="1623" y="782" width="134" height="2.6" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="135" y="864" width="186" height="3.5" rx="1.5" class="f-sky2" opacity="0.24"/>
-<rect x="1014" y="755" width="117" height="2.4" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="2217" y="849" width="176" height="3.3" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="-700" y="780" width="133" height="2.6" rx="1.5" class="f-sky2" opacity="0.24"/>
-<rect x="2377" y="774" width="129" height="2.6" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="373" y="664" width="59" height="1.5" rx="1.5" class="f-sky2" opacity="0.23"/>
-<rect x="624" y="619" width="31" height="1.0" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="-705" y="630" width="38" height="1.1" rx="1.5" class="f-sky2" opacity="0.25"/>
-<rect x="-83" y="632" width="39" height="1.1" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="-634" y="862" width="185" height="3.4" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="2015" y="740" width="107" height="2.2" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="19" y="859" width="183" height="3.4" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="2018" y="682" width="71" height="1.6" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="-318" y="636" width="41" height="1.2" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="700" y="652" width="51" height="1.3" rx="1.5" class="f-sky2" opacity="0.22"/>
-<rect x="-886" y="658" width="56" height="1.4" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="969" y="685" width="73" height="1.7" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="801" y="790" width="139" height="2.7" rx="1.5" class="f-sky2" opacity="0.22"/>
-<rect x="-722" y="785" width="136" height="2.7" rx="1.5" class="f-sky2" opacity="0.28"/>
-<rect x="1986" y="825" width="161" height="3.1" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="417" y="692" width="77" height="1.7" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="-695" y="770" width="126" height="2.5" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="-364" y="647" width="48" height="1.3" rx="1.5" class="f-sky2" opacity="0.17"/>
-<rect x="-899" y="622" width="32" height="1.0" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="300" y="628" width="36" height="1.1" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="1126" y="863" width="185" height="3.5" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="246" y="656" width="54" height="1.4" rx="1.5" class="f-sky2" opacity="0.17"/>
-<rect x="1901" y="631" width="38" height="1.1" rx="1.5" class="f-sky2" opacity="0.30"/>
-<rect x="697" y="713" width="90" height="2.0" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="231" y="628" width="36" height="1.1" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="-367" y="844" width="173" height="3.3" rx="1.5" class="f-sky2" opacity="0.10"/>
-<rect x="843" y="896" width="206" height="3.8" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="-811" y="738" width="106" height="2.2" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="1949" y="908" width="214" height="3.9" rx="1.5" class="f-sky2" opacity="0.24"/>
-<rect x="310" y="658" width="55" height="1.4" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="858" y="821" width="159" height="3.0" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="-164" y="675" width="66" height="1.6" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="1914" y="911" width="216" height="3.9" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="1542" y="840" width="171" height="3.2" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="273" y="730" width="101" height="2.1" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="22" y="619" width="31" height="1.0" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="2256" y="791" width="139" height="2.7" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="2361" y="890" width="202" height="3.7" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="-172" y="684" width="72" height="1.7" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="-226" y="644" width="47" height="1.3" rx="1.5" class="f-sky2" opacity="0.22"/>
-<rect x="1873" y="874" width="192" height="3.6" rx="1.5" class="f-sky2" opacity="0.20"/>
-<rect x="1739" y="776" width="130" height="2.6" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="2102" y="779" width="132" height="2.6" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="678" y="813" width="153" height="2.9" rx="1.5" class="f-sky2" opacity="0.14"/>
-<rect x="197" y="828" width="163" height="3.1" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="406" y="905" width="212" height="3.9" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="1492" y="894" width="205" height="3.8" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="-401" y="632" width="39" height="1.1" rx="1.5" class="f-sky2" opacity="0.28"/>
-<rect x="-418" y="835" width="168" height="3.2" rx="1.5" class="f-sky2" opacity="0.27"/>
-<rect x="1269" y="909" width="214" height="3.9" rx="1.5" class="f-sky2" opacity="0.17"/>
-<rect x="-468" y="740" width="107" height="2.2" rx="1.5" class="f-sky2" opacity="0.10"/>
-<rect x="1244" y="905" width="212" height="3.9" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="532" y="889" width="201" height="3.7" rx="1.5" class="f-sky2" opacity="0.27"/>
-<rect x="-204" y="843" width="173" height="3.3" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="-106" y="666" width="60" height="1.5" rx="1.5" class="f-sky2" opacity="0.22"/>
-<rect x="483" y="658" width="55" height="1.4" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="267" y="878" width="195" height="3.6" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="2084" y="752" width="115" height="2.3" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="755" y="882" width="197" height="3.6" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="-838" y="732" width="102" height="2.1" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="-887" y="642" width="45" height="1.2" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="663" y="639" width="44" height="1.2" rx="1.5" class="f-sky2" opacity="0.25"/>
-<rect x="176" y="743" width="109" height="2.2" rx="1.5" class="f-sky2" opacity="0.20"/>
-<rect x="1688" y="742" width="109" height="2.2" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="-80" y="744" width="110" height="2.3" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="775" y="822" width="159" height="3.0" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="2111" y="817" width="156" height="3.0" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="768" y="762" width="121" height="2.4" rx="1.5" class="f-sky2" opacity="0.20"/>
-<rect x="593" y="791" width="140" height="2.7" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="2207" y="717" width="93" height="2.0" rx="1.5" class="f-sky2" opacity="0.24"/>
-<rect x="2209" y="864" width="186" height="3.5" rx="1.5" class="f-sky2" opacity="0.15"/>
-<rect x="2213" y="744" width="110" height="2.3" rx="1.5" class="f-sky2" opacity="0.27"/>
-<rect x="-499" y="633" width="40" height="1.2" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="-106" y="624" width="34" height="1.1" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="1687" y="782" width="134" height="2.6" rx="1.5" class="f-sky2" opacity="0.28"/>
-<rect x="1463" y="636" width="42" height="1.2" rx="1.5" class="f-sky2" opacity="0.23"/>
-<rect x="2013" y="634" width="40" height="1.2" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="2243" y="649" width="50" height="1.3" rx="1.5" class="f-sky2" opacity="0.18"/>
-<rect x="2367" y="720" width="95" height="2.0" rx="1.5" class="f-sky2" opacity="0.27"/>
-<rect x="524" y="637" width="42" height="1.2" rx="1.5" class="f-sky2" opacity="0.20"/>
-<rect x="-254" y="677" width="68" height="1.6" rx="1.5" class="f-sky2" opacity="0.16"/>
-<rect x="-836" y="802" width="147" height="2.8" rx="1.5" class="f-sky2" opacity="0.21"/>
-<rect x="-840" y="706" width="86" height="1.9" rx="1.5" class="f-sky2" opacity="0.17"/>
-<rect x="790" y="766" width="124" height="2.5" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="1702" y="911" width="216" height="3.9" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="-24" y="628" width="36" height="1.1" rx="1.5" class="f-sky2" opacity="0.11"/>
-<rect x="-8" y="824" width="161" height="3.1" rx="1.5" class="f-sky2" opacity="0.13"/>
-<rect x="2108" y="700" width="82" height="1.8" rx="1.5" class="f-sky2" opacity="0.26"/>
-<rect x="-407" y="657" width="55" height="1.4" rx="1.5" class="f-sky2" opacity="0.28"/>
-<rect x="1411" y="747" width="112" height="2.3" rx="1.5" class="f-sky2" opacity="0.12"/>
-<rect x="1371" y="622" width="33" height="1.0" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="2197" y="624" width="34" height="1.1" rx="1.5" class="f-sky2" opacity="0.23"/>
-<rect x="-624" y="833" width="166" height="3.2" rx="1.5" class="f-sky2" opacity="0.27"/>
-<rect x="1947" y="623" width="33" height="1.1" rx="1.5" class="f-sky2" opacity="0.19"/>
-<rect x="925" y="677" width="68" height="1.6" rx="1.5" class="f-sky2" opacity="0.29"/>
-<rect x="1205" y="620" width="28" height="2.0" rx="2" class="f-sun" opacity="0.85"/>
-<rect x="1200" y="621" width="42" height="2.2" rx="2" class="f-sun" opacity="0.81"/>
-<rect x="1201" y="623" width="37" height="2.4" rx="2" class="f-sun" opacity="0.78"/>
-<rect x="1199" y="626" width="42" height="2.7" rx="2" class="f-sun" opacity="0.74"/>
-<rect x="1194" y="632" width="57" height="2.9" rx="2" class="f-sun" opacity="0.71"/>
-<rect x="1184" y="638" width="76" height="3.1" rx="2" class="f-sun" opacity="0.67"/>
-<rect x="1182" y="646" width="76" height="3.3" rx="2" class="f-sun" opacity="0.64"/>
-<rect x="1177" y="655" width="79" height="3.5" rx="2" class="f-sun" opacity="0.60"/>
-<rect x="1175" y="666" width="83" height="3.8" rx="2" class="f-sun" opacity="0.57"/>
-<rect x="1175" y="678" width="104" height="4.0" rx="2" class="f-sun" opacity="0.53"/>
-<rect x="1178" y="692" width="95" height="4.2" rx="2" class="f-sun" opacity="0.50"/>
-<rect x="1157" y="707" width="123" height="4.4" rx="2" class="f-sun" opacity="0.46"/>
-<rect x="1161" y="724" width="127" height="4.6" rx="2" class="f-sun" opacity="0.43"/>
-<rect x="1170" y="742" width="125" height="4.9" rx="2" class="f-sun" opacity="0.39"/>
-<rect x="1162" y="761" width="129" height="5.1" rx="2" class="f-sun" opacity="0.36"/>
-<rect x="1164" y="782" width="144" height="5.3" rx="2" class="f-sun" opacity="0.32"/>
-<rect x="1162" y="804" width="142" height="5.5" rx="2" class="f-sun" opacity="0.29"/>
-<rect x="1149" y="828" width="159" height="5.7" rx="2" class="f-sun" opacity="0.25"/>
-<rect x="1144" y="853" width="157" height="6.0" rx="2" class="f-sun" opacity="0.22"/>
-<rect x="1141" y="880" width="155" height="6.2" rx="2" class="f-sun" opacity="0.18"/>
-<g class="solid loading-ship">
-<rect x="-566" y="760" width="92" height="34" class="f-blue"/><rect x="-566" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="-476.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-566" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-566" y="724" width="92" height="34" class="f-mustard"/><rect x="-566" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="-476.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-566" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-470" y="760" width="92" height="34" class="f-red" /><rect x="-470" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="-380.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-470" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-470" y="724" width="92" height="34" class="f-blue" /><rect x="-470" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="-380.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-470" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-470" y="688" width="92" height="34" class="f-blue" /><rect x="-470" y="688" width="92" height="34" fill="url(#ribs)"/><rect x="-380.5" y="688" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-470" y="719" width="92" height="3" fill="#0005"/>
-<rect x="-374" y="760" width="92" height="34" class="f-mustard" /><rect x="-374" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="-284.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-374" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-374" y="724" width="92" height="34" class="f-green" /><rect x="-374" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="-284.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-374" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-374" y="688" width="92" height="34" class="f-blue" /><rect x="-374" y="688" width="92" height="34" fill="url(#ribs)"/><rect x="-284.5" y="688" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-374" y="719" width="92" height="3" fill="#0005"/>
-<rect x="-278" y="760" width="92" height="34" class="f-red" /><rect x="-278" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="-188.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-278" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-278" y="724" width="92" height="34" class="f-red" /><rect x="-278" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="-188.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-278" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-182" y="760" width="92" height="34" class="f-blue" /><rect x="-182" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="-92.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-182" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-182" y="724" width="92" height="34" class="f-red" /><rect x="-182" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="-92.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-182" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-182" y="688" width="92" height="34" class="f-green" /><rect x="-182" y="688" width="92" height="34" fill="url(#ribs)"/><rect x="-92.5" y="688" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-182" y="719" width="92" height="3" fill="#0005"/>
-<rect x="-86" y="760" width="92" height="34" class="f-red" /><rect x="-86" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="3.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-86" y="791" width="92" height="3" fill="#0005"/>
-<rect x="-86" y="724" width="92" height="34" class="f-pale" /><rect x="-86" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="3.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-86" y="755" width="92" height="3" fill="#0005"/>
-<rect x="-86" y="688" width="92" height="34" class="f-blue" /><rect x="-86" y="688" width="92" height="34" fill="url(#ribs)"/><rect x="3.5" y="688" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="-86" y="719" width="92" height="3" fill="#0005"/>
-<rect x="10" y="760" width="92" height="34" class="f-mustard" /><rect x="10" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="99.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="10" y="791" width="92" height="3" fill="#0005"/>
-<rect x="10" y="724" width="92" height="34" class="f-pale" /><rect x="10" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="99.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="10" y="755" width="92" height="3" fill="#0005"/>
-<rect x="106" y="760" width="92" height="34" class="f-blue" /><rect x="106" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="195.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="106" y="791" width="92" height="3" fill="#0005"/>
-<rect x="106" y="724" width="92" height="34" class="f-blue" /><rect x="106" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="195.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="106" y="755" width="92" height="3" fill="#0005"/>
-<rect x="202" y="760" width="92" height="34" class="f-mustard" /><rect x="202" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="291.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="202" y="791" width="92" height="3" fill="#0005"/>
-<rect x="202" y="724" width="92" height="34" class="f-red" /><rect x="202" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="291.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="202" y="755" width="92" height="3" fill="#0005"/>
-<rect x="298" y="760" width="92" height="34" class="f-green" /><rect x="298" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="387.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="298" y="791" width="92" height="3" fill="#0005"/>
-<rect x="394" y="760" width="92" height="34" class="f-blue" /><rect x="394" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="483.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="394" y="791" width="92" height="3" fill="#0005"/>
-<rect x="394" y="724" width="92" height="34" class="f-blue" /><rect x="394" y="724" width="92" height="34" fill="url(#ribs)"/><rect x="483.5" y="724" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="394" y="755" width="92" height="3" fill="#0005"/>
-<rect x="490" y="760" width="92" height="34" class="f-mustard" /><rect x="490" y="760" width="92" height="34" fill="url(#ribs)"/><rect x="579.5" y="760" width="2.5" height="34" class="f-rim" opacity=".75"/><rect x="490" y="791" width="92" height="3" fill="#0005"/>
-<path d="M-1200 794H640C626 838 600 872 566 940H-1200Z" class="hull f-hull"/>
-<path d="M-1200 794H640L638 801H-1200Z" class="f-rim" opacity=".8"/><path d="M-1200 890H590L566 940H-1200Z" class="f-red"/>
-</g>
-<g class="solid quay-crane">
-<path d="M1118 100V880M1352 100V880M1118 420H1352M1118 420 1352 130" class="s-crane" stroke-width="24" fill="none" />
-<path d="M1130 110V868M1364 110V868" class="s-rim" stroke-width="2.5" fill="none" opacity=".9"/>
-<path d="M1236 -60 700 88M1236 -60 960 88M1236 -60 1720 88M1118 100 1236 -60 1352 100" class="s-crane" stroke-width="7" fill="none" />
-<path d="M640 118L668 88L696 118L724 88L752 118L780 88L808 118L836 88L864 118L892 88L920 118L948 88L976 118L1004 88L1032 118L1060 88L1088 118L1116 88L1144 118L1172 88L1200 118L1228 88L1256 118L1284 88L1312 118L1340 88L1368 118L1396 88L1424 118L1452 88L1480 118L1508 88L1536 118L1564 88L1592 118L1620 88L1648 118L1676 88L1704 118L1732 88L1760 118L1788 118L1816 88L1844 118L1872 88L1900 118L1928 88L1956 118L1984 88L2012 118L2040 88L2068 118L2096 88L2124 118L2152 88L2180 118L2208 88L2236 118L2264 88L2292 118L2320 88L2348 118L2376 88L2404 118L2432 88L2460 118L2488 88L2516 118L2544 88L2572 118L2600 88L2628 118L2656 88L2684 118" class="s-crane" stroke-width="5" fill="none" />
-<path d="M632 86H2700M632 120H2700" class="boom s-crane" stroke-width="9" fill="none" /><path d="M632 81.500H2700" class="s-rim" stroke-width="2" fill="none" opacity=".9"/>
-<rect x="1140" y="126" width="74" height="50" class="f-crane" /><rect x="1150" y="136" width="40" height="20" class="f-sun" opacity=".85"/>
-<rect x="846" y="112" width="128" height="22" class="f-crane" /><path d="M862 134 772 226M880 134 800 226M940 134 1020 226M958 134 1048 226" class="s-crane" stroke-width="3" fill="none" />
-<g transform="rotate(-1.1 910 238)"><rect x="728" y="224" width="364" height="15" class="f-mustard" /><rect x="728" y="234" width="364" height="5" fill="#0004"/><rect x="728" y="224" width="364" height="2" class="f-rim" /></g>
-</g>
-<path d="M1040 872H2700V1000H1040Z" class="quay f-near"/><rect x="1040" y="870" width="1660" height="2.5" class="f-rim" opacity=".7"/>
-<g class="solid quay-load">
-<path d="M1206 872c4-14-8-18-8-28 0-9 60-9 60 0 0 10-12 14-8 28Z" class="f-near"/><path d="M1200 852C1090 900 900 838 604 822" class="s-near" stroke-width="6" fill="none" />
-<rect x="1476" y="816" width="146" height="53" class="f-blue" /><rect x="1476" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="1619.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1476" y="866" width="146" height="3" fill="#0005"/>
-<rect x="1626" y="816" width="146" height="53" class="f-red" /><rect x="1626" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="1769.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1626" y="866" width="146" height="3" fill="#0005"/>
-<rect x="1626" y="760" width="146" height="53" class="f-mustard" /><rect x="1626" y="760" width="146" height="53" fill="url(#ribs)"/><rect x="1769.5" y="760" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1626" y="810" width="146" height="3" fill="#0005"/>
-<rect x="1776" y="816" width="146" height="53" class="f-green" /><rect x="1776" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="1919.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1776" y="866" width="146" height="3" fill="#0005"/>
-<rect x="1776" y="760" width="146" height="53" class="f-blue" /><rect x="1776" y="760" width="146" height="53" fill="url(#ribs)"/><rect x="1919.5" y="760" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1776" y="810" width="146" height="3" fill="#0005"/>
-<rect x="1926" y="816" width="146" height="53" class="f-red" /><rect x="1926" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="2069.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="1926" y="866" width="146" height="3" fill="#0005"/>
-<rect x="2076" y="816" width="146" height="53" class="f-mustard"/><rect x="2076" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="2219.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="2076" y="866" width="146" height="3" fill="#0005"/>
-<rect x="2226" y="816" width="146" height="53" class="f-blue"/><rect x="2226" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="2369.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="2226" y="866" width="146" height="3" fill="#0005"/>
-<rect x="2226" y="760" width="146" height="53" class="f-green"/><rect x="2226" y="760" width="146" height="53" fill="url(#ribs)"/><rect x="2369.5" y="760" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="2226" y="810" width="146" height="3" fill="#0005"/>
-<rect x="2376" y="816" width="146" height="53" class="f-red"/><rect x="2376" y="816" width="146" height="53" fill="url(#ribs)"/><rect x="2519.5" y="816" width="2.5" height="53" class="f-rim" opacity=".75"/><rect x="2376" y="866" width="146" height="3" fill="#0005"/>
-</g>
-</svg>
-<!-- The app's own run list, taken from its tests (720 px wide, shown at 360). -->
-<picture class="run-list">
-<source srcset="/images/run-list-dark.png" media="(prefers-color-scheme: dark)">
-<img class="solid" src="/images/run-list-light.png" width="360" height="291" alt="Shipwatcher’s run list. A deploy on main failed 1 minute ago, one run is queued, one is running and two passed.">
-</picture>
-</div>
+<div class="wrap hero">
+  <div>
+    <h1>See if your change works</h1>
+    <p class="lead">Visibility is a good DevOps principle. Shipwatcher shows your GitHub Actions runs in the Mac menu bar, so you quickly see what passed and what failed.</p>
+    <a class="cta get-mac" href="https://github.com/AndiCoding/Shipwatcher/releases/latest/download/Shipwatcher.dmg">Download for Mac</a><a class="cta away" href="https://github.com/AndiCoding/Shipwatcher">See it on GitHub</a>
+    <p class="note">Early version. Needs Apple silicon and macOS 14 or later. macOS blocks it the first time you open it, because it isn’t signed with an Apple certificate yet. <a href="https://github.com/AndiCoding/Shipwatcher#download">How to open it</a></p>
+  </div>
+
+  <!-- The corner of a Mac's screen: the run list hangs from its icon. demo.js plays it once. -->
+  <div class="demo">
+    <div role="img" aria-label="Shipwatcher in the Mac menu bar: a list of five runs. The icon turns green when the runs in progress have passed.">
+      <div class="bar">
+        <span class="icon" data-s="ok"><svg class="crane"><use href="#icon-crane"/></svg><span class="dot"><svg><use href="#icon-ok"/></svg></span></span>
+        <svg class="sys"><use href="#icon-system"/></svg>
+        <span>14:32</span>
+      </div>
+      <div class="list">
+        <p><strong>Shipwatcher</strong><span>Open Shipwatcher</span></p>
+        <ol>
+          <li data-row="0" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Add order history</b><span class="age">1 min</span><small>feat/order-history #87 &nbsp; <span class="repo">customer-portal</span></small></li>
+          <li data-row="1" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Fix focus order in menu</b><span class="age">1 min</span><small>fix/menu-focus #128 &nbsp; <span class="repo">mobile-app</span></small></li>
+          <li data-row="2" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Cache product images</b><span class="age">1 min</span><small>main &nbsp; <span class="repo">web-shop</span></small></li>
+          <li data-row="3" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Share price rules</b><span class="age">12 min</span><small>refactor/price-rules #54 &nbsp; <span class="repo">shop-api</span></small></li>
+          <li data-row="4" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Update payment library</b><span class="age">1 h</span><small>chore/payment-library #31 &nbsp; <span class="repo">billing</span></small></li>
+        </ol>
+        <p><span>Updated 14:32</span><span>Updates automatically</span></p>
+      </div>
+    </div>
+    <button class="again" type="button" hidden>Replay</button>
+  </div>
 </div>
 
-<section class="push">
-<div class="wrap">
-<h2>Say you push at 14:02</h2>
-<p class="shown">Shown on a Mac.</p>
-<ol role="list">
-<li><div class="mac"><div class="menubar"><span class="app"><svg class="crane" viewBox="0 0 18 18" aria-hidden="true"><use href="#icon-crane"/></svg><span class="dot ok"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#icon-ok"/></svg></span></span><svg class="sys" viewBox="0 0 54 16" aria-hidden="true"><use href="#icon-system"/></svg><time>14:02</time></div>
-<svg class="editor" aria-hidden="true"><use href="#editor"/></svg></div>
-<p>You push to main. The check mark is from last time.</p>
-</li>
-<li><div class="mac"><div class="menubar"><span class="app"><svg class="crane" viewBox="0 0 18 18" aria-hidden="true"><use href="#icon-crane"/></svg><span class="dot run"></span></span><svg class="sys" viewBox="0 0 54 16" aria-hidden="true"><use href="#icon-system"/></svg><time>14:03</time></div>
-<svg class="editor" aria-hidden="true"><use href="#editor"/></svg></div>
-<p>The ring means it’s building. You keep working.</p>
-</li>
-<li class="big"><div class="mac"><div class="menubar"><span class="app"><svg class="crane" viewBox="0 0 18 18" aria-hidden="true"><use href="#icon-crane"/></svg><span class="dot bad"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#icon-bad"/></svg></span></span><svg class="sys" viewBox="0 0 54 16" aria-hidden="true"><use href="#icon-system"/></svg><time>14:07</time></div>
-<svg class="editor" aria-hidden="true"><use href="#editor"/></svg><div class="list drop" aria-hidden="true"><p>Shipwatcher</p>
-<ul><li><span class="dot bad"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#icon-bad"/></svg></span><b>Cache product images</b><span class="age">1 min</span><small><i>deploy failed</i>&ensp;main&ensp;web-shop</small></li>
-<li><span class="dot ok"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#icon-ok"/></svg></span><b>Share price rules</b><span class="age">12 min</span><small>refactor/price-rules #54&ensp;shop-api</small></li>
-</ul>
-</div>
-</div>
-<p>The deploy fails, and the icon says so. One click shows which workflow, and on which branch.</p>
-</li>
-<li><div class="mac"><div class="menubar"><span class="app"><svg class="crane" viewBox="0 0 18 18" aria-hidden="true"><use href="#icon-crane"/></svg><span class="dot ok"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#icon-ok"/></svg></span></span><svg class="sys" viewBox="0 0 54 16" aria-hidden="true"><use href="#icon-system"/></svg><time>14:15</time></div>
-<svg class="editor" aria-hidden="true"><use href="#editor"/></svg></div>
-<p>Your fix goes out, and the check mark is back.</p>
-</li></ol>
-</div>
-</section>
+<section class="what"><div class="wrap">
+  <h2>What it does today</h2>
+  <dl>
+    <div><dt>GitHub Actions runs</dt><dd>In the Mac menu bar: running, queued, passed and failed</dd></div>
+    <div><dt>All your projects</dt><dd>One list for the repos you pick, from one account or several</dd></div>
+    <div><dt>A window for the details</dt><dd>Sort and search your runs, see their jobs, and open them on GitHub</dd></div>
+    <div><dt>Your token</dt><dd>Kept in your Mac’s Keychain. It only has to read runs and deployments, not your code</dd></div>
+    <div><dt>Light and dark</dt><dd>Follows your Mac</dd></div>
+    <div><dt>Open source</dt><dd>The app’s code is <a href="https://github.com/AndiCoding/Shipwatcher">on GitHub</a>, under the MIT license</dd></div>
+  </dl>
+  <p class="later">Planned, not in this version: a Windows app, GitLab, Bitbucket, GitHub sign-in without a token, and job logs.</p>
+</div></section>
 
-<section class="cargo">
-<div class="wrap"><h2>What’s on board</h2><div><table><caption>Works today</caption><tr><th scope="row">GitHub Actions runs</th><td>In the corner of your screen: running, queued, passed and failed</td></tr>
-<tr><th scope="row">The Mac app</th><td>For Macs with Apple silicon and macOS 14 or later. Early version</td></tr>
-<tr><th scope="row">All your projects</th><td>One list for the repos you pick, from one account or several</td></tr>
-<tr><th scope="row">Your token</th><td>Kept in your Mac’s Keychain. It only has to read runs and deployments, not your code</td></tr>
-<tr><th scope="row">Light and dark</th><td>Follows your computer</td></tr>
-</table>
-<table><caption>Not loaded yet</caption><tr><th scope="row">A Windows app</th><td>Planned</td></tr>
-<tr><th scope="row">GitLab</th><td>Planned</td></tr>
-<tr><th scope="row">Bitbucket</th><td>Planned</td></tr>
-<tr><th scope="row">GitHub sign-in without a token</th><td>Planned</td></tr>
-<tr><th scope="row">A full window with jobs and logs</th><td>Planned</td></tr>
-</table>
-</div>
-</div>
-</section>
-
-<section class="end">
-<div class="wrap">
-<div>
-<h2>Now in port</h2>
-<p>An early version of Shipwatcher for the Mac is out. Things change often and may break. The steps to install it are on GitHub.</p>
-</div>
-<a class="cta" href="https://github.com/AndiCoding/Shipwatcher#install-update-or-fix">Install on your Mac</a>
-</div>
-</section>
+<section class="get" id="download"><div class="wrap">
+  <h2>Download Shipwatcher</h2>
+  <p class="say">This is an early version. Things change often and may break.</p>
+  <a class="cta get-mac" href="https://github.com/AndiCoding/Shipwatcher/releases/latest/download/Shipwatcher.dmg">Download for Mac</a><a class="cta away" href="https://github.com/AndiCoding/Shipwatcher">See it on GitHub</a>
+  <p class="note">Needs Apple silicon and macOS 14 or later. macOS blocks it the first time you open it, because it isn’t signed with an Apple certificate yet. <a href="https://github.com/AndiCoding/Shipwatcher#download">How to open it</a></p>
+</div></section>
 </main>
 
-<footer><div class="wrap">This page uses no cookies and no tracking.</div></footer>
+<footer><p class="wrap">This page uses no cookies and no tracking.</p></footer>
 </body>
 </html>

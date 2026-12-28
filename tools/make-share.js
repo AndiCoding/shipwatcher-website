@@ -9,16 +9,18 @@ const server = spawn(process.execPath, [path.join(__dirname, '..', 'tests', 'ser
 (async () => {
   await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('exit', () => reject(new Error('server did not start'))); });
   const browser = await chromium.launch({ channel: 'chrome' });
-  // 1800x945 is exactly the shape of 1200x630 and holds the whole height of the harbor.
-  const page = await browser.newPage({ viewport: { width: 1800, height: 945 }, deviceScaleFactor: 2 / 3, colorScheme: 'light' });
+  // Reduced motion, so the demo stands still on the finished run list.
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
   await page.goto(`http://localhost:${port}/`);
+  // The content policy blocks added style sheets, so the layout is set on the elements.
   await page.evaluate(async () => {
-    for (const element of document.querySelectorAll('.lead, .cta, .note')) element.style.display = 'none';
-    const set = (selector, styles) => Object.assign(document.querySelector(selector).style, styles);
-    set('h1', { fontSize: '134px', width: '640px' });
-    set('.harbor-words', { paddingTop: '190px', maxWidth: '620px' });
-    set('.brand', { fontSize: '44px', paddingTop: '32px', gap: '18px' });
-    set('.brand .crane', { width: '54px', height: '54px' });
+    const set = (selector, styles) => { for (const element of document.querySelectorAll(selector)) Object.assign(element.style, styles); };
+    set('.lead, .cta, .note, .again, section, footer', { display: 'none' });
+    set('.brand', { fontSize: '34px', gap: '16px', padding: '44px 0 0' });
+    set('.brand .crane', { width: '46px', height: '46px' });
+    set('.hero', { padding: '12px 0 0', gap: '40px', gridTemplateColumns: 'minmax(0, 1fr) 440px' });
+    set('h1', { fontSize: '112px' });
+    set('.demo', { zoom: '1.1' });
     await document.fonts.ready;
   });
   await page.screenshot({ path: path.join(__dirname, '..', 'public', 'images', 'share.png') });
