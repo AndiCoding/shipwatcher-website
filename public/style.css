@@ -40,7 +40,7 @@ main { overflow-x: clip; }
 .bar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; min-height: 38px; padding: 0 14px; background: var(--raise); border: 1px solid var(--line); border-radius: 9px 9px 0 0; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .sys { width: 54px; height: 16px; fill: currentColor; }
 .list { width: 372px; max-width: calc(100% - 16px); margin: 8px auto 0; background: var(--raise); border: 1px solid var(--line); border-radius: 11px; font-size: .8125rem; line-height: 1.35; }
-.list > p { display: flex; flex-wrap: wrap; align-items: baseline;justify-content: space-between; gap: 0 12px; padding: 10px 16px; color: var(--soft); }
+.list > p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 10px 16px; color: var(--soft); }
 .list > p:first-child { border-bottom: 1px solid var(--line); }
 .list > p:last-child { border-top: 1px solid var(--line); }
 .list strong { font-size: .9375rem; color: var(--ink); }
@@ -78,7 +78,7 @@ main { overflow-x: clip; }
 
 section { border-top: 1px solid var(--line); padding: 80px 0; }
 .what dl { margin-top: 32px; }
-.what dl div { display: grid; align-items: baseline; grid-template-columns: 17rem minmax(0, 1fr);gap: 4px 32px; padding: 14px 0; border-top: 1px solid var(--line); }
+.what dl div { display: grid; align-items: baseline; grid-template-columns: 17rem minmax(0, 1fr); gap: 4px 32px; padding: 14px 0; border-top: 1px solid var(--line); }
 dt { font: 600 .9375rem/1.6 var(--mono); }
 dd { color: var(--soft); }
 .later { margin-top: 24px; color: var(--soft); }
