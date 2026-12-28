@@ -26,6 +26,12 @@
     if (icon.dataset.s !== state) icon.dataset.s = state;
   }
 
+  // The spoken name starts with the word on the button.
+  function label(word) {
+    again.textContent = word;
+    again.setAttribute('aria-label', word + ' the demo');
+  }
+
   // Read from the clock, not counted in ticks: a background tab gets its ticks late.
   function tick() {
     now = Math.min(END, (performance.now() - since) / 1000);
@@ -37,14 +43,14 @@
     clearInterval(timer);
     timer = 0;
     delete demo.dataset.playing;
-    again.textContent = now >= END ? 'Replay' : 'Play';
+    label(now >= END ? 'Replay' : 'Play');
   }
 
   function play() {
     if (now >= END) now = 0;
     since = performance.now() - now * 1000;
     demo.dataset.playing = '';
-    again.textContent = 'Pause';
+    label('Pause');
     draw();
     timer = setInterval(tick, 100);
   }
@@ -62,6 +68,7 @@
     tick();
     if (timer) stop();
   });
+  label('Replay');
   again.hidden = false;
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

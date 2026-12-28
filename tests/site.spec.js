@@ -379,6 +379,91 @@ test.describe('on a phone, where the list is below the first screen', () => {
   });
 });
 
+const size = (page, selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).width);
+
+for (const [font, mark, crane, dot] of [[16, '16px', '22px', '14px'], [32, '32px', '44px', '28px']]) {
+  test(`status marks and the crane grow with a ${font}px browser font`, async ({ page }) => {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: font, fixed: 13 } });
+    await open(page);
+    expect(await size(page, '.mark')).toBe(mark);
+    expect(await size(page, '.brand .crane')).toBe(crane);
+    expect(await size(page, '.bar .icon')).toBe(crane);
+    expect(await size(page, '.bar .dot')).toBe(dot);
+  });
+}
+
+test('forced colors leave the gap in the running icon open', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openStopped(page);
+  const { shadow, canvas } = await page.locator('.bar .dot').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { shadow: style.boxShadow, canvas: style.backgroundColor };
+  });
+  expect(shadow).toBe(`${canvas} 0px 0px 0px 2px`);
+});
+
+test('focus keeps the corners of the buttons, and rounds text links', async ({ page }) => {
+  await open(page);
+  const corners = () => page.evaluate(() => getComputedStyle(document.activeElement).borderRadius);
+  await page.keyboard.press('Tab');
+  expect(await corners()).toBe('7px');
+  await page.keyboard.press('Tab');
+  expect(await corners()).toBe('3px');
+});
+
+test('the green button changes under the pointer', async ({ page }) => {
+  await open(page);
+  const cta = page.locator('a.cta:visible').first();
+  const color = () => cta.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const before = await color();
+  await cta.hover();
+  expect(await color()).not.toBe(before);
+});
+
+test('repository names stay whole at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page);
+  const lines = await page.locator('.list .repo').evaluateAll((all) => all.map((repo) => Math.round(
+    repo.getBoundingClientRect().height / parseFloat(getComputedStyle(repo).lineHeight))));
+  expect(lines).toEqual([1, 1, 1, 1, 1]);
+});
+
+test('text side by side sits on one baseline', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const off = await page.evaluate(() => {
+    // An empty inline box sits on the baseline of the line it is put in.
+    const baseline = (element) => {
+      const probe = document.createElement('span');
+      probe.style.display = 'inline-block';
+      element.prepend(probe);
+      const y = probe.getBoundingClientRect().bottom;
+      probe.remove();
+      return y;
+    };
+    return [['.list li', 'b', '.age'], ['.list > p', ':first-child', ':last-child'], ['.what dl div', 'dt', 'dd']]
+      .flatMap(([rows, left, right]) => [...document.querySelectorAll(rows)]
+        .map((row) => [rows, Math.abs(baseline(row.querySelector(left)) - baseline(row.querySelector(right)))]))
+      .filter(([, difference]) => difference > 1);
+  });
+  expect(off).toEqual([]);
+});
+
+test('the demo button and picture are named for what they show', async ({ page }) => {
+  await openStopped(page);
+  await expect(button(page)).toHaveText('Pause');
+  await expect(button(page)).toHaveAccessibleName('Pause the demo');
+  await button(page).click();
+  await expect(button(page)).toHaveAccessibleName('Play the demo');
+  await button(page).click();
+  await page.clock.fastForward(9000);
+  await expect(button(page)).toHaveAccessibleName('Replay the demo');
+  await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(
+    'Shipwatcher in the Mac menu bar: a list of five runs. The icon turns green when the runs in progress have passed.');
+});
+
 test('the demo list says what the design says', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
