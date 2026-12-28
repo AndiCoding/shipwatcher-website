@@ -80,6 +80,8 @@ for (const scheme of ['light', 'dark']) {
       test('passes axe for WCAG 2.2 AA while the list runs and when it is done', async ({ page }) => {
         await openStopped(page);
         // Held on the running state. axe needs the clock to move; the paused demo does not.
+        await scrollToList(page);
+        await expect(button(page)).toHaveText('Pause');
         await button(page).click();
         await page.clock.resume();
         expect(await rowStates(page)).toContain('run');
@@ -303,6 +305,80 @@ for (const { name, system, touch, device, want, javaScript = true } of devices) 
   });
 }
 
+const lastRunning = (page) => page.locator('.demo [data-row="2"]');
+
+// Resolves when the browser has next told observers what is on screen, so the page's own has heard too.
+const seenByObserver = (page) => lastRunning(page).evaluate((row) => new Promise((resolve) => {
+  new IntersectionObserver((entries, observer) => { observer.disconnect(); resolve(); }).observe(row);
+}));
+
+async function scrollToList(page) {
+  await lastRunning(page).evaluate((row) => row.scrollIntoView({ block: 'center' }));
+  await seenByObserver(page);
+}
+
+const START = ['run', 'queued', 'run', 'ok', 'ok'];
+
+test.describe('on a phone, where the list is below the first screen', () => {
+  test.use({ viewport: { width: 390, height: 664 } });
+
+  test('the demo waits for the list to be seen, then plays once', async ({ page }) => {
+    await openStopped(page);
+    await seenByObserver(page);
+    await expect(button(page)).toHaveText('Play');
+    await page.clock.runFor(10000);
+    await expect(button(page)).toHaveText('Play');
+    expect(await rowStates(page)).toEqual(START);
+    await expect(page.locator('.demo [data-row="0"] .age')).toHaveText('2:12');
+    expect(await moving(page)).toBe(0);
+    await scrollToList(page);
+    await expect(button(page)).toHaveText('Pause');
+    await page.clock.runFor(8500);
+    await expect(button(page)).toHaveText('Replay');
+    expect(await rowStates(page)).toEqual(DONE);
+    await page.evaluate(() => scrollTo(0, 0));
+    await seenByObserver(page);
+    await scrollToList(page);
+    await page.clock.runFor(1000);
+    await expect(button(page)).toHaveText('Replay');
+    expect(await rowStates(page)).toEqual(DONE);
+  });
+
+  test('pressing Play first works, and coming into view does not start it again', async ({ page }) => {
+    await openStopped(page);
+    await seenByObserver(page);
+    await expect(button(page)).toHaveText('Play');
+    // A click that does not scroll, so the list stays out of view.
+    await button(page).dispatchEvent('click');
+    await expect(button(page)).toHaveText('Pause');
+    await page.clock.runFor(2000);
+    await button(page).dispatchEvent('click');
+    await expect(button(page)).toHaveText('Play');
+    const paused = await page.locator('.list').textContent();
+    await scrollToList(page);
+    await page.clock.runFor(2000);
+    await expect(button(page)).toHaveText('Play');
+    expect(await page.locator('.list').textContent()).toBe(paused);
+  });
+
+  test('the demo still starts with a 32px browser font', async ({ page }) => {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+    await open(page);
+    await seenByObserver(page);
+    await expect(button(page)).toHaveText('Play');
+    await scrollToList(page);
+    await expect(button(page)).toHaveText('Pause');
+  });
+
+  test('the demo plays at once where the browser cannot tell what is in view', async ({ page }) => {
+    await page.addInitScript(() => { delete window.IntersectionObserver; });
+    await openStopped(page);
+    await expect(button(page)).toHaveText('Pause');
+  });
+});
+
 test('the demo list says what the design says', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
@@ -336,6 +412,7 @@ test('the demo plays once, ends all green and stands still', async ({ page }) =>
 
 test('the demo goes by the clock, so a tab in the background does not fall behind', async ({ page }) => {
   await openStopped(page);
+  await expect(button(page)).toHaveText('Pause');
   // One late tick after nine seconds, as in a tab that was not looked at.
   await page.clock.fastForward(9000);
   await expect(button(page)).toHaveText('Replay');
@@ -344,6 +421,7 @@ test('the demo goes by the clock, so a tab in the background does not fall behin
 
 test('the demo can be paused, played on and replayed', async ({ page }) => {
   await openStopped(page);
+  await expect(button(page)).toHaveText('Pause');
   await page.clock.runFor(2000);
   await button(page).click();
   await expect(button(page)).toHaveText('Play');

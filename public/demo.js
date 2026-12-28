@@ -1,4 +1,5 @@
-// The run list in the hero plays once, 8 seconds, then stands still. Without this script the finished list shows.
+// The run list in the hero plays once when it comes into view, 8 seconds, then stands still.
+// Without this script the finished list shows.
 (function () {
   var demo = document.querySelector('.demo');
   if (!demo) return;
@@ -48,11 +49,32 @@
     timer = setInterval(tick, 100);
   }
 
+  var watcher = null; // waits for the list to come into view
+
+  function unwatch() {
+    if (watcher) watcher.disconnect();
+    watcher = null;
+  }
+
   again.addEventListener('click', function () {
+    unwatch(); // the visitor has taken over
     if (!timer) return play();
     tick();
     if (timer) stop();
   });
   again.hidden = false;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return play();
+  // Wait at the start until the last running row is in view: on a phone the list is below the first screen.
+  now = 0;
+  draw();
+  stop();
+  watcher = new IntersectionObserver(function (entries) {
+    // Just under 1: rounding at some zoom levels keeps a whole row from reporting exactly 1.
+    if (!entries.some(function (entry) { return entry.intersectionRatio >= 0.99; })) return;
+    unwatch();
+    play();
+  }, { threshold: 0.99 });
+  watcher.observe(demo.querySelector('[data-row="2"]'));
 })();

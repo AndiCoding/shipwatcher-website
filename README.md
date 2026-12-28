@@ -15,7 +15,7 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 ## Editing
 - The page is dark only. Its colors are the variables at the top of `style.css`; color means status, as in the app.
 - The content policy allows no `style` attributes or inline scripts.
-- The run list in the hero is plain HTML in `index.html`, showing the finished state. `demo.js` plays it once (rows with `data-row`), and not by itself with reduced motion.
+- The run list in the hero is plain HTML in `index.html`, showing the finished state. `demo.js` plays it once (rows with `data-row`) when the list comes into view, and not by itself with reduced motion.
 - There are two buttons in each place: the Mac download, and "See it on GitHub" for Windows, phones and tablets (chosen by `device.js`).
 
 ## The app's repository address
