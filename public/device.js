@@ -1,4 +1,4 @@
-// Picks the note under the button. Nothing is stored or sent.
+// Picks which button shows. Nothing is stored or sent.
 (function () {
   var agent = navigator.userAgent;
   // An iPad says it is a Mac; a Mac has no touch screen.

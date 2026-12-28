@@ -1,123 +1,107 @@
-/* Light mode is the harbor in the morning, dark mode is the same harbor at night.
+/* Graphite, dark only. Color means status, as in the app: blue running, green passed.
    Text sizes are in rem so the browser's font size setting works. */
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("/fonts/barlow-condensed-700.woff2") format("woff2"); }
 
 :root {
-  color-scheme: light dark;
-  --sky1: light-dark(#7aa6c2, #050f1f); --sky2: light-dark(#bdd3da, #12304f); --sky3: light-dark(#f5e4b9, #54708a);
-  --sun: light-dark(#fff3cf, #f6e3ae); --rim: light-dark(#ffe9b0, #f0cf86);
-  --far: light-dark(#a3bdc9, #2c4a66); --shore: light-dark(#c3cfc6, #36536d); --mid: light-dark(#6e8ea3, #193552);
-  --crane: light-dark(#1b3a57, #5a7690); --near: light-dark(#0a1a2b, #030a14); --hull: light-dark(#17324d, #0c2036);
-  --water1: light-dark(#b4c8c9, #2a4965); --water2: light-dark(#1f4a68, #050f1d);
-  --red: light-dark(#a93a2e, #7d2c25); --blue: light-dark(#1f659c, #1b4a72); --mustard: light-dark(#d29a2c, #a5792a); --green: light-dark(#2f6f5b, #265646); --pale: light-dark(#cfd6d6, #7f8c93);
-  --ink: light-dark(#0b1d30, #eef4f8); --page: light-dark(#f7f9fa, #0a1828); --soft: light-dark(#43566a, #a9b9c7); --line: light-dark(#c3ced6, #274056);
-  --action: light-dark(#0b1d30, #f6dc98); --on-action: light-dark(#ffffff, #14202e); --focus: light-dark(#0b4fae, #9cc8ff);
-  --win: light-dark(#ffffff, #23282e); --bar: light-dark(#eff3f6, #1f252c); --bad: light-dark(#c4281f, #ff8a80); --run: light-dark(#0b5cc4, #7db4ff);
-  --sign: "Barlow Condensed", "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+  --page: #111214; --raise: #1a1b1e; --line: #34373c; --ink: #f2f3f3; --soft: #a9adb4;
+  --action: #3dff9e; --on: #0c1210; --run: #38d9ff; --ok: #3dff9e;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sign: "Barlow Condensed", "Arial Narrow", sans-serif;
   --text: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--page); font: 1.125rem/1.5 var(--text); overflow-wrap: break-word; }
-h1, h2, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
-a { color: inherit; text-underline-offset: 4px; }
-a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.55 var(--text); overflow-wrap: break-word; }
+h1, h2, p, ol, dl, dd { margin: 0; padding: 0; }
+ol { list-style: none; }
 h1, h2 { font-family: var(--sign); font-weight: 700; text-wrap: balance; }
-h2 { font-size: 4rem; line-height: .98; }
-.wrap { position: relative; width: min(1240px, 100% - 48px); margin-inline: auto; }
-/* The transparent border is what gives the button its shape in forced colors. */
-.cta { display: inline-block; padding: 12px 22px; border: 2px solid #0000; border-radius: 6px; font-weight: 650; text-decoration: none; color: var(--on-action); background: var(--action); }
+h1 { font-size: 5.25rem; line-height: 1; letter-spacing: -.01em; }
+h2 { font-size: 2.75rem; line-height: 1.05; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--run); outline-offset: 3px; border-radius: 3px; }
+.wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
-.crane { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.brand { display: flex; align-items: center; gap: 9px; padding: 24px 0; font-weight: 650; }
+.crane { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The colors of the drawing */
-.f-sun { fill: var(--sun); } .f-shore { fill: var(--shore); } .f-mid { fill: var(--mid); } .f-sky2 { fill: var(--sky2); } .f-rim { fill: var(--rim); }
-.f-hull { fill: var(--hull); } .f-near { fill: var(--near); } .f-crane { fill: var(--crane); }
-.f-red { fill: var(--red); } .f-blue { fill: var(--blue); } .f-mustard { fill: var(--mustard); } .f-green { fill: var(--green); } .f-pale { fill: var(--pale); }
-.s-far { stroke: var(--far); } .s-crane { stroke: var(--crane); } .s-rim { stroke: var(--rim); } .s-near { stroke: var(--near); }
-.st-sun { stop-color: var(--sun); } .st-sky3 { stop-color: var(--sky3); } .st-water1 { stop-color: var(--water1); } .st-water2 { stop-color: var(--water2); }
+main { overflow-x: clip; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 72px; align-items: center; padding: 72px 0 112px; }
+.lead { margin: 24px 0 30px; font-size: 1.25rem; line-height: 1.5; max-width: 27em; }
+.cta { display: inline-block; padding: 13px 24px; border: 2px solid #0000; border-radius: 7px; font-weight: 650; text-decoration: none; color: var(--on); background: var(--action); }
+.note { margin-top: 16px; max-width: 31em; font-size: .9375rem; color: var(--soft); }
+.note a, dd a { color: var(--ink); }
+/* device.js says where the page is open. Without it, the Mac download shows. */
+.away, [data-device="phone"] .get-mac, [data-device="windows"] .get-mac { display: none; }
+[data-device="phone"] .away, [data-device="windows"] .away { display: inline-block; }
 
-/* The small run list in the 14:07 moment, drawn to match the app's */
-.list { width: 372px; color: light-dark(#1c1c1e, #f2f2f4); background: var(--win); border-radius: 11px; overflow: hidden; font: .8125rem/1.35 var(--text); }
-.list > p { display: flex; justify-content: space-between; padding: 9px 14px; }
-.list > p:first-child { font-size: .875rem; font-weight: 700; border-bottom: 1px solid light-dark(#dfe3e7, #3a4149); }
-.list li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 0 10px; padding: 7px 14px; }
-.list li + li { border-top: 1px solid light-dark(#ececef, #353b43); }
-.list b { font-size: .875rem; font-weight: 600; } .list .age { color: light-dark(#55606b, #b3bcc4); }
-.list small { grid-column: 2 / 4; font-size: .75rem; color: light-dark(#55606b, #b3bcc4); } .list small i { font-style: normal; font-weight: 600; color: var(--bad); }
-.dot { width: 15px; height: 15px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
-.dot svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.dot.ok { background: #1f7a37; } .dot.bad { background: #c4281f; }
+/* The corner of a Mac's screen */
+.bar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; min-height: 38px; padding: 0 14px; background: var(--raise); border: 1px solid var(--line); border-radius: 9px 9px 0 0; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.sys { width: 54px; height: 16px; fill: currentColor; }
+.list { width: 372px; max-width: calc(100% - 16px); margin: 8px auto 0; background: var(--raise); border: 1px solid var(--line); border-radius: 11px; font-size: .8125rem; line-height: 1.35; }
+.list > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 10px 16px; color: var(--soft); }
+.list > p:first-child { border-bottom: 1px solid var(--line); }
+.list > p:last-child { border-top: 1px solid var(--line); }
+.list strong { font-size: .9375rem; color: var(--ink); }
+.list ol { padding: 2px 0; }
+.list li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 1px 12px; padding: 8px 16px; }
+.list li + li { border-top: 1px solid var(--line); }
+.list b { font-size: .9375rem; font-weight: 600; }
+.list small { grid-column: 2 / 4; font-size: .8125rem; color: var(--soft); }
+.age { color: var(--soft); font-variant-numeric: tabular-nums; }
 
-/* First view: one light, seven layers */
-.top { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-top: 22px; font-weight: 650; }
-.brand { display: inline-flex; align-items: center; gap: 9px; }
-.harbor { position: relative; min-height: 940px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2) 42%, var(--sky3) 65%); }
-.scene { position: absolute; left: 50%; bottom: 0; width: 1440px; height: 940px; margin-left: -720px; }
-.scene > svg { position: absolute; inset: 0; width: 1440px; height: 940px; overflow: visible; }
-/* Centered under the spreader and tilted with it. Never wider than half the picture file, so it stays sharp. */
-.run-list img { display: block; position: absolute; left: 730px; top: 238px; width: 360px; height: 291px; transform: rotate(-1.1deg); transform-origin: 50% 0; border-radius: 4px 4px 11px 11px;
-  box-shadow: 2px 0 0 var(--rim), -3px 6px 10px #0a1a2b40, -10px 22px 40px #0a1a2b4d; }
-/* Over the drawing, which comes after it in the source. */
-.harbor .wrap { z-index: 1; }
-.harbor-words { max-width: 500px; padding: 97px 0 240px; }
-h1 { font-size: min(6.875rem, 22vw); line-height: .99; letter-spacing: -.015em; } /* two lines in 500px */
-.lead { margin: 24px 0 26px; font-size: 1.25rem; line-height: 1.45; font-weight: 500; }
-.note { max-width: 27em; margin-top: 14px; font-size: .9375rem; }
+/* Status: a dashed ring is queued, a turning open ring is running, a filled disc with a tick has passed. */
+.mark { width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; }
+.mark svg { display: none; width: 10px; height: 10px; margin: 3px; fill: none; stroke: var(--on); stroke-width: 2; stroke-linecap: round; }
+.icon { position: relative; display: inline-block; width: 22px; height: 22px; }
+.icon .crane { display: block; }
+.dot { position: absolute; right: -6px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--raise); }
+.dot svg { display: block; width: 10px; height: 10px; margin: 2px; fill: none; stroke: var(--on); stroke-width: 2; stroke-linecap: round; }
+[data-s="queued"] .mark { border: 1.5px dashed var(--soft); }
+[data-s="run"] .mark, .icon[data-s="run"] .dot { background: var(--raise); border: 2.5px solid var(--run); border-left-color: #0000; animation: turn 1s linear infinite; }
+[data-s="run"] .age { color: var(--run); }
+[data-s="ok"] .mark { background: var(--ok); }
+[data-s="ok"] .mark svg { display: block; }
+.icon[data-s="ok"] .dot { background: var(--ok); box-shadow: 0 0 0 2px var(--raise), 0 0 14px 3px color-mix(in srgb, var(--ok) 55%, #0000); }
+.icon[data-s="run"] .dot svg { display: none; }
+.demo:not([data-playing]) .mark, .demo:not([data-playing]) .dot { animation-play-state: paused; }
+@keyframes turn { to { transform: rotate(1turn); } }
 
-/* The note for this visitor's device. device.js sets data-device; without it the Mac wording shows. */
-.on-windows, .on-phone { display: none; }
-[data-device="windows"] .on-mac, [data-device="phone"] .on-mac { display: none; }
-[data-device="windows"] .on-windows, [data-device="phone"] .on-phone { display: inline; }
+.again { display: block; min-height: 32px; margin: 14px auto 0; padding: 4px 12px; border: 1px solid #80858d; border-radius: 6px; background: none; color: var(--ink); font: 500 .8125rem var(--mono); cursor: pointer; }
+.again[hidden] { display: none; }
+.again:hover { border-color: var(--ink); }
+.again:focus-visible { outline: 3px solid var(--run); outline-offset: 3px; }
 
-/* One push: the menu bar's own clock tells the time */
-.push { color: #eef4f8; background: linear-gradient(var(--near), light-dark(#15344f, #0a1828)); padding: 96px 0 112px; }
-.push h2 { max-width: 11em; }
-.push ol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.72fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 56px; }
-.push li > p { margin-top: 18px; color: #d3e0ea; }
-.mac { position: relative; overflow: hidden; height: 196px; border-radius: 5px; background: radial-gradient(120% 150% at 85% 110%, light-dark(#f0d79d, #8d8568), light-dark(#8fb0c0, #34526b) 42%, light-dark(#3b6787, #13283d) 78%); box-shadow: 0 1px 0 #ffffff40 inset, 0 24px 44px #0006; }
-.menubar { display: flex; justify-content: flex-end; align-items: center; gap: 13px; height: 42px; padding: 0 14px; border-radius: 5px 5px 0 0; color: light-dark(#10202f, #f3f6f8); background: var(--bar); font-size: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.menubar .sys { width: 54px; height: 16px; fill: currentColor; }
-.menubar .app { position: relative; }
-.menubar .app .dot { position: absolute; right: -6px; bottom: -4px; box-shadow: 0 0 0 2px var(--bar); }
-/* Three quarters of the ring in the full color, so it reads at this size. */
-.menubar .app .dot.run { width: 16px; height: 16px; background: var(--bar); border: 3px solid var(--run); border-left-color: light-dark(#b4cbe8, #41566e); }
-.big .mac { height: auto; min-height: 252px; } .big .app { padding: 5px 8px; margin: 0 -4px; border-radius: 6px; background: light-dark(#c9d6df, #4a5561); } .big .app .dot { right: 2px; bottom: 1px; }
-/* Drawn far taller than any card, so the card's edge always cuts it. */
-.editor { position: absolute; left: 18px; top: 62px; width: 210px; height: 170px; overflow: visible; }
-.push .shown { margin-top: 24px; color: #d3e0ea; }
-/* In the flow, so the card grows with the list. */
-.drop { position: relative; margin: 6px 22px 20px auto; width: min(372px, 100% - 44px); box-shadow: 0 18px 40px #0008; }
+section { border-top: 1px solid var(--line); padding: 80px 0; }
+.what dl { margin-top: 32px; }
+.what dl div { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 4px 32px; padding: 14px 0; border-top: 1px solid var(--line); }
+dt { font: 600 .9375rem/1.6 var(--mono); }
+dd { color: var(--soft); }
+.later { margin-top: 24px; color: var(--soft); }
+.say { margin: 24px 0 26px; max-width: 32em; font-size: 1.1875rem; }
+footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .9375rem; color: var(--soft); }
 
-/* What the app carries, as a cargo manifest */
-.cargo { padding: 112px 0; }
-.cargo .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; }
-table { width: 100%; border-collapse: collapse; } caption { padding: 0 0 10px; text-align: left; font-family: var(--sign); font-size: 1.6875rem; font-weight: 700; }
-tr { border-top: 1px solid var(--line); } tr:last-child { border-bottom: 1px solid var(--line); }
-th, td { padding: 15px 0; text-align: left; vertical-align: top; } th { width: 42%; padding-right: 24px; font-weight: 650; } td { color: var(--soft); }
-table + table { margin-top: 44px; }
-.end { color: #fff; background: light-dark(#a93a2e, #7d2c25); background-image: repeating-linear-gradient(90deg, #0000 0 22px, #0002 22px 27px, #fff1 27px 29px, #0000 29px 44px); }
-.end .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 56px; padding: 76px 0; }
-.end p { max-width: 32em; margin-top: 24px; font-size: 1.1875rem; } .end .cta { color: #14202e; background: #fff; } .end a:focus-visible { outline-color: #fff; }
-footer { padding: 26px 0; font-size: .9375rem; color: var(--soft); }
+/* 404 */
+.lost { padding: 72px 0 112px; }
 
-/* The page for an unknown address */
-.lost { padding: 120px 0; min-height: 70vh; }
-.lost p { margin: 16px 0 26px; }
-
-@media (max-width: 1180px) {
-  .harbor { background: linear-gradient(var(--sky1), var(--sky2) 60%, var(--sky3) 78%); }
-  /* The drawing follows the text, so the text can grow without meeting it. The crane's stays reach 64 above it. */
-  .scene { position: relative; margin: 64px 0 0 -910px; }
-  .harbor-words { max-width: 600px; padding: 89px 0 0; }
-  .push ol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .cargo .wrap { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 60em) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 56px; padding: 40px 0 72px; }
+  .demo { max-width: 400px; }
 }
-@media (max-width: 640px) {
-  body { font-size: 1.0625rem; } h2 { font-size: 2.875rem; } h1 { font-size: min(5.875rem, 22vw); } .lead { font-size: 1.1875rem; }
-  /* zoom, unlike a transform, also shrinks the room the drawing takes. */
-  .scene { zoom: .84; }
-  .push, .cargo { padding: 72px 0; } .push ol { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .mac { height: 150px; } .big .mac { min-height: 236px; } .drop { margin-right: 10px; width: calc(100% - 20px); }
-  th, td { display: block; width: auto; padding: 0; } th { padding-top: 14px; } td { padding-bottom: 14px; }
+@media (max-width: 40em) {
+  h1 { font-size: min(3.75rem, 17vw); }
+  h2 { font-size: min(2.25rem, 14vw); }
+  section { padding: 56px 0; }
+  .what dl div { grid-template-columns: minmax(0, 1fr); }
+}
+/* In px, not em: a large font size setting must not switch to the smaller text. */
+@media (max-width: 640px) { .lead { font-size: 1.125rem; } }
+
+/* Forced colors drops backgrounds and hides the tick, so the status shapes are redrawn in system colors. */
+@media (forced-colors: active) {
+  .mark, .dot { forced-color-adjust: none; }
+  [data-s="queued"] .mark { border-color: CanvasText; }
+  [data-s="run"] .mark, .icon[data-s="run"] .dot { background: Canvas; border-color: CanvasText; border-left-color: Canvas; }
+  [data-s="ok"] .mark, .icon[data-s="ok"] .dot { background: CanvasText; box-shadow: none; }
+  .mark svg, .dot svg { stroke: Canvas; }
 }
