@@ -29,13 +29,6 @@ async function open(page, url = '/') {
   return seen;
 }
 
-// Opens the page with a clock the test moves, stopped just after the page has loaded.
-async function openStopped(page) {
-  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
-  await open(page);
-}
-
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // Text-only enlargement: every element's text that many times the size, boxes unchanged.
@@ -69,26 +62,23 @@ const axe = async (page) => {
 const rowStates = (page) => page.locator('.list li').evaluateAll((all) => all.map((li) => li.dataset.s));
 const DONE = ['ok', 'ok', 'ok', 'ok', 'ok'];
 const icon = (page) => page.locator('.demo .icon');
-const button = (page) => page.locator('.demo button');
-const moving = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+// Puts states on the first rows and the icon, to look at how each is drawn.
+async function setStates(page, states, iconState) {
+  await page.evaluate(([rows, own]) => {
+    document.querySelectorAll('.list li').forEach((li, i) => { li.dataset.s = rows[i] || li.dataset.s; });
+    document.querySelector('.demo .icon').dataset.s = own;
+  }, [states, iconState]);
+  // The colors fade for a moment.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+}
 
 for (const scheme of ['light', 'dark']) {
   for (const width of [390, 820, 1440]) {
     test.describe(`${scheme} at ${width}px`, () => {
       test.use({ colorScheme: scheme, viewport: { width, height: 900 } });
 
-      test('passes axe for WCAG 2.2 AA while the list runs and when it is done', async ({ page }) => {
-        await openStopped(page);
-        // Held on the running state. axe needs the clock to move; the paused demo does not.
-        await scrollToList(page);
-        await expect(button(page)).toHaveText('Pause');
-        await button(page).click();
-        await page.clock.resume();
-        expect(await rowStates(page)).toContain('run');
-        expect(await axe(page)).toEqual([]);
-        await button(page).click();
-        await page.clock.fastForward(9000);
-        await expect(button(page)).toHaveText('Replay');
+      test('passes axe for WCAG 2.2 AA', async ({ page }) => {
+        await open(page);
         expect(await axe(page)).toEqual([]);
       });
 
@@ -144,6 +134,8 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await open(page);
     await doubleText(page);
+    // Text this large turns the scroll story off.
+    await expect(page.locator('.story')).toHaveClass('wrap story');
     expect(await sideways(page)).toBe(0);
     expect(await cutOff(page)).toEqual([]);
   });
@@ -161,9 +153,10 @@ test('the browser\'s own font size setting enlarges the text', async ({ page }) 
 });
 
 test('the running ring stands out from the dark menu bar', async ({ page }) => {
-  await openStopped(page);
+  await open(page);
+  await setStates(page, ['run'], 'run');
   const { ring, bar } = await page.locator('.bar .dot').evaluate((dot) => ({
-    // The side of the ring, not only its moving tip.
+    // The side of the ring, not its open end.
     ring: getComputedStyle(dot).borderRightColor,
     bar: getComputedStyle(dot.closest('.bar')).backgroundColor,
   }));
@@ -187,13 +180,13 @@ test('has one heading, landmarks, the features and a described picture', async (
 
 test('shows where the keyboard is, on targets at least 24px high', async ({ page }) => {
   await open(page);
-  const stops = await page.locator('a:visible, button:visible').count();
-  expect(stops).toBeGreaterThanOrEqual(3);
+  const stops = await page.locator('a:visible').count();
+  expect(stops).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');
   }
-  for (const target of await page.locator('a.cta:visible, button:visible').all()) {
+  for (const target of await page.locator('a.cta:visible').all()) {
     expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(24);
   }
 });
@@ -300,80 +293,6 @@ for (const { name, system, touch, device, want, javaScript = true } of devices) 
   });
 }
 
-const lastRunning = (page) => page.locator('.demo [data-row="2"]');
-
-// Resolves when the browser has next told observers what is on screen, so the page's own has heard too.
-const seenByObserver = (page) => lastRunning(page).evaluate((row) => new Promise((resolve) => {
-  new IntersectionObserver((entries, observer) => { observer.disconnect(); resolve(); }).observe(row);
-}));
-
-async function scrollToList(page) {
-  await lastRunning(page).evaluate((row) => row.scrollIntoView({ block: 'center' }));
-  await seenByObserver(page);
-}
-
-const START = ['run', 'queued', 'run', 'ok', 'ok'];
-
-test.describe('on a phone, where the list is below the first screen', () => {
-  test.use({ viewport: { width: 390, height: 664 } });
-
-  test('the demo waits for the list to be seen, then plays once', async ({ page }) => {
-    await openStopped(page);
-    await seenByObserver(page);
-    await expect(button(page)).toHaveText('Play');
-    await page.clock.runFor(10000);
-    await expect(button(page)).toHaveText('Play');
-    expect(await rowStates(page)).toEqual(START);
-    await expect(page.locator('.demo [data-row="0"] .age')).toHaveText('2:12');
-    expect(await moving(page)).toBe(0);
-    await scrollToList(page);
-    await expect(button(page)).toHaveText('Pause');
-    await page.clock.runFor(8500);
-    await expect(button(page)).toHaveText('Replay');
-    expect(await rowStates(page)).toEqual(DONE);
-    await page.evaluate(() => scrollTo(0, 0));
-    await seenByObserver(page);
-    await scrollToList(page);
-    await page.clock.runFor(1000);
-    await expect(button(page)).toHaveText('Replay');
-    expect(await rowStates(page)).toEqual(DONE);
-  });
-
-  test('pressing Play first works, and coming into view does not start it again', async ({ page }) => {
-    await openStopped(page);
-    await seenByObserver(page);
-    await expect(button(page)).toHaveText('Play');
-    // A click that does not scroll, so the list stays out of view.
-    await button(page).dispatchEvent('click');
-    await expect(button(page)).toHaveText('Pause');
-    await page.clock.runFor(2000);
-    await button(page).dispatchEvent('click');
-    await expect(button(page)).toHaveText('Play');
-    const paused = await page.locator('.list').textContent();
-    await scrollToList(page);
-    await page.clock.runFor(2000);
-    await expect(button(page)).toHaveText('Play');
-    expect(await page.locator('.list').textContent()).toBe(paused);
-  });
-
-  test('the demo still starts with a 32px browser font', async ({ page }) => {
-    const session = await page.context().newCDPSession(page);
-    await session.send('Page.enable');
-    await session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
-    await open(page);
-    await seenByObserver(page);
-    await expect(button(page)).toHaveText('Play');
-    await scrollToList(page);
-    await expect(button(page)).toHaveText('Pause');
-  });
-
-  test('the demo plays at once where the browser cannot tell what is in view', async ({ page }) => {
-    await page.addInitScript(() => { delete window.IntersectionObserver; });
-    await openStopped(page);
-    await expect(button(page)).toHaveText('Pause');
-  });
-});
-
 const size = (page, selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).width);
 
 for (const [font, mark, crane, dot] of [[16, '16px', '22px', '14px'], [32, '32px', '44px', '28px']]) {
@@ -391,7 +310,8 @@ for (const [font, mark, crane, dot] of [[16, '16px', '22px', '14px'], [32, '32px
 
 test('forced colors leave the gap in the running icon open', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await openStopped(page);
+  await open(page);
+  await setStates(page, ['run'], 'run');
   const { shadow, canvas } = await page.locator('.bar .dot').evaluate((element) => {
     const style = getComputedStyle(element);
     return { shadow: style.boxShadow, canvas: style.backgroundColor };
@@ -426,6 +346,7 @@ test('repository names stay whole at 320px', async ({ page }) => {
 });
 
 test('text side by side sits on one baseline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const off = await page.evaluate(() => {
@@ -446,129 +367,94 @@ test('text side by side sits on one baseline', async ({ page }) => {
   expect(off).toEqual([]);
 });
 
-test('the demo button and picture are named for what they show', async ({ page }) => {
-  await openStopped(page);
-  await expect(button(page)).toHaveText('Pause');
-  await expect(button(page)).toHaveAccessibleName('Pause the demo');
-  await button(page).click();
-  await expect(button(page)).toHaveAccessibleName('Play the demo');
-  await button(page).click();
-  await page.clock.fastForward(9000);
-  await expect(button(page)).toHaveAccessibleName('Replay the demo');
+test('the picture is named for what it shows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
   await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(
-    'Shipwatcher in the Mac menu bar: a list of five runs. The icon turns green when the runs in progress have passed.');
+    'Shipwatcher in the Mac menu bar: a list of five runs. All have passed, and the icon is green.');
 });
 
-test('the demo list says what the design says', async ({ page }) => {
+test('the finished list says what the design says', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   const rows = await page.locator('.list li').evaluateAll((all) => all.map((li) => ['b', '.age', 'small']
-    .map((part) => li.querySelector(part).textContent.replace(/\s+/g, ' ').trim())));
+    .map((part) => li.querySelector(part).innerText.replace(/\s+/g, ' ').trim())));
   expect(rows).toEqual([
-    ['Add order history', '1 min', 'feat/order-history #87 customer-portal'],
-    ['Fix focus order in menu', '1 min', 'fix/menu-focus #128 mobile-app'],
-    ['Cache product images', '1 min', 'main web-shop'],
+    ['Add order history', 'now', 'feat/order-history #87 portal'],
+    ['Fix focus order in menu', '4 min', 'fix/menu-focus #128 mobile-app'],
+    ['Cache product images', '5 min', 'main web-shop'],
     ['Share price rules', '12 min', 'refactor/price-rules #54 shop-api'],
     ['Update payment library', '1 h', 'chore/payment-library #31 billing'],
   ]);
 });
 
-test('the demo plays once, ends all green and stands still', async ({ page }) => {
-  await openStopped(page);
-  await expect(button(page)).toHaveText('Pause');
-  await expect(icon(page)).toHaveAttribute('data-s', 'run');
-  expect(await rowStates(page)).toEqual(['run', 'queued', 'run', 'ok', 'ok']);
-  await page.clock.runFor(7000);
-  await expect(icon(page)).toHaveAttribute('data-s', 'ok');
-  await expect(button(page)).toHaveText('Pause');
-  await page.clock.runFor(1500);
-  await expect(button(page)).toHaveText('Replay');
-  expect(await rowStates(page)).toEqual(DONE);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await page.clock.runFor(10000);
-  await expect(button(page)).toHaveText('Replay');
-  expect(await rowStates(page)).toEqual(DONE);
-});
+for (const [name, options] of [['with reduced motion', { reducedMotion: 'reduce' }], ['without JavaScript', { javaScriptEnabled: false }]]) {
+  test.describe(name, () => {
+    test.use(options);
 
-test('the demo goes by the clock, so a tab in the background does not fall behind', async ({ page }) => {
-  await openStopped(page);
-  await expect(button(page)).toHaveText('Pause');
-  // One late tick after nine seconds, as in a tab that was not looked at.
-  await page.clock.fastForward(9000);
-  await expect(button(page)).toHaveText('Replay');
-  expect(await rowStates(page)).toEqual(DONE);
-});
-
-test('the demo can be paused, played on and replayed', async ({ page }) => {
-  await openStopped(page);
-  await expect(button(page)).toHaveText('Pause');
-  await page.clock.runFor(2000);
-  await button(page).click();
-  await expect(button(page)).toHaveText('Play');
-  expect(await moving(page)).toBe(0);
-  const paused = await page.locator('.list').textContent();
-  await page.clock.runFor(20000);
-  expect(await page.locator('.list').textContent()).toBe(paused);
-  await button(page).click();
-  await expect(button(page)).toHaveText('Pause');
-  await page.clock.runFor(5000);
-  await expect(button(page)).toHaveText('Pause');
-  await page.clock.runFor(1500);
-  await expect(button(page)).toHaveText('Replay');
-  await button(page).click();
-  await expect(button(page)).toHaveText('Pause');
-  expect(await rowStates(page)).toEqual(['run', 'queued', 'run', 'ok', 'ok']);
-});
-
-test.describe('with reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-
-  test('the demo never starts by itself, and plays when asked', async ({ page }) => {
-    await openStopped(page);
-    await expect(button(page)).toHaveText('Replay');
-    await page.clock.runFor(10000);
-    expect(await rowStates(page)).toEqual(DONE);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-    await button(page).click();
-    await expect(icon(page)).toHaveAttribute('data-s', 'run');
+    test('shows the finished list and all four texts, with no button, and nothing moves', async ({ page }) => {
+      await page.goto('/');
+      expect(await rowStates(page)).toEqual(DONE);
+      await expect(icon(page)).toHaveAttribute('data-s', 'ok');
+      await expect(page.locator('.what dt:visible, .what dd:visible')).toHaveCount(8);
+      await expect(page.locator('button')).toHaveCount(0);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      expect(read('style.css').toString()).not.toMatch(/@keyframes|animation/);
+    });
   });
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('shows the finished list and no button', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('.list li[data-s="ok"]')).toHaveCount(5);
-    await expect(icon(page)).toHaveAttribute('data-s', 'ok');
-    await expect(page.locator('.demo button')).toBeHidden();
-  });
-});
+}
 
 test('forced colors keep each status apart and the buttons in shape', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await openStopped(page);
+  await open(page);
+  await setStates(page, ['bad', 'run', 'queued', 'ok'], 'bad');
   const marks = await page.locator('.list li').evaluateAll((all) => all.map((li) => {
     const mark = li.querySelector('.mark');
     const style = getComputedStyle(mark);
-    const tick = getComputedStyle(mark.querySelector('svg'));
+    const drawn = (svg) => {
+      const look = svg && getComputedStyle(svg);
+      return Boolean(look && look.display !== 'none' && look.stroke !== style.backgroundColor);
+    };
     return {
       state: li.dataset.s,
       border: `${style.borderTopStyle} ${parseFloat(style.borderTopWidth) > 0}`,
       gap: style.borderLeftColor !== style.borderRightColor,
-      tick: tick.display !== 'none' && tick.stroke !== style.backgroundColor,
+      tick: drawn(mark.querySelector('.tick')),
+      cross: drawn(mark.querySelector('.cross')),
     };
   }));
   const of = (state) => marks.find((mark) => mark.state === state);
   expect(of('queued').border).toBe('dashed true');
-  expect(of('run')).toMatchObject({ border: 'solid true', gap: true, tick: false });
-  expect(of('ok').tick).toBe(true);
+  expect(of('run')).toMatchObject({ border: 'solid true', gap: true, tick: false, cross: false });
+  expect(of('ok')).toMatchObject({ gap: false, tick: true, cross: false });
+  expect(of('bad')).toMatchObject({ gap: false, tick: false, cross: true });
   const borders = await page.locator('.cta').evaluateAll((all) => all.map((cta) => {
     const style = getComputedStyle(cta);
     return style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1;
   }));
   expect(borders).toEqual([true, true]);
 });
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`forced colors (${colorScheme}) keep all text apart from what is behind it`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    for (const url of ['/', '/404.html']) {
+      await page.goto(url);
+      const hidden = await page.evaluate(() => {
+        const behind = (element) => {
+          const color = getComputedStyle(element).backgroundColor;
+          return /^rgba\(.*, 0\)$/.test(color) && element.parentElement ? behind(element.parentElement) : color;
+        };
+        return [...document.querySelectorAll('body *')]
+          .filter((element) => element.checkVisibility() && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+          .filter((element) => getComputedStyle(element).color === behind(element)).map((element) => element.textContent);
+      });
+      expect(hidden, url).toEqual([]);
+    }
+    // The button's edge shows too.
+    expect(await page.locator('.cta').evaluate((cta) => getComputedStyle(cta).borderTopColor !== getComputedStyle(document.body).backgroundColor)).toBe(true);
+  });
+}
 
 test('the headline and text are read before the picture', async ({ page }) => {
   await open(page);
