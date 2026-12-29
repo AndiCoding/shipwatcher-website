@@ -379,13 +379,19 @@ for (const [size, other] of [[DESKTOP, { width: 1100, height: 560 }], [PHONE, { 
     // Chrome's own scroll anchoring could hide that the page's own correction is missing.
     await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; });
     const { end, red, again } = await walk(page);
+    // Only compares once the page has laid out for the new size, so that the old state cannot pass.
+    const resize = async (to) => {
+      await page.setViewportSize(to);
+      await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, to);
+      await page.evaluate(() => window.drawn());
+      return look(page);
+    };
     // The first and last position of a state: the same number of px is another state in the other window.
     for (const at of [red[0], red.at(-1), again[0], again.at(-1), end]) {
       await go(page, at.y);
-      await page.setViewportSize(other);
-      await expect.poll(async () => { const now = await look(page); return [now.icon, ...now.rows]; }, `from ${at.y}`).toEqual([at.icon, ...at.rows]);
-      await page.setViewportSize(size);
-      await expect.poll(async () => Math.abs((await look(page)).y - at.y), `back to ${at.y}`).toBeLessThanOrEqual(2);
+      const there = await resize(other);
+      expect([there.icon, ...there.rows], `from ${at.y}`).toEqual([at.icon, ...at.rows]);
+      expect(Math.abs((await resize(size)).y - at.y), `back to ${at.y}`).toBeLessThanOrEqual(2);
     }
   });
 
