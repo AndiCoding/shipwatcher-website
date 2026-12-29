@@ -63,10 +63,14 @@ const rowStates = (page) => page.locator('.list li').evaluateAll((all) => all.ma
 const DONE = ['ok', 'ok', 'ok', 'ok', 'ok'];
 const icon = (page) => page.locator('.demo .icon');
 // Puts states on the first rows and the icon, to look at how each is drawn.
-const setStates = (page, states, iconState) => page.evaluate(([rows, own]) => {
-  document.querySelectorAll('.list li').forEach((li, i) => { li.dataset.s = rows[i] || li.dataset.s; });
-  document.querySelector('.demo .icon').dataset.s = own;
-}, [states, iconState]);
+async function setStates(page, states, iconState) {
+  await page.evaluate(([rows, own]) => {
+    document.querySelectorAll('.list li').forEach((li, i) => { li.dataset.s = rows[i] || li.dataset.s; });
+    document.querySelector('.demo .icon').dataset.s = own;
+  }, [states, iconState]);
+  // The colors fade for a moment.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+}
 
 for (const scheme of ['light', 'dark']) {
   for (const width of [390, 820, 1440]) {
@@ -130,6 +134,8 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await open(page);
     await doubleText(page);
+    // Text this large turns the scroll story off.
+    await expect(page.locator('.story')).not.toHaveAttribute('data-mode');
     expect(await sideways(page)).toBe(0);
     expect(await cutOff(page)).toEqual([]);
   });
@@ -340,6 +346,7 @@ test('repository names stay whole at 320px', async ({ page }) => {
 });
 
 test('text side by side sits on one baseline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const off = await page.evaluate(() => {

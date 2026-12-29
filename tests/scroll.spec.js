@@ -1,0 +1,309 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { test, expect } = require('@playwright/test');
+const { AxeBuilder } = require('@axe-core/playwright');
+
+const PUBLIC = path.join(__dirname, '..', 'public');
+const START = ['queued', 'queued', 'queued', 'ok', 'ok'];
+const DONE = ['ok', 'ok', 'ok', 'ok', 'ok'];
+const STEP = 20; // px between the positions a walk looks at
+
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+const name = ({ width, height }) => `${width}x${height}`;
+
+// Runs in the page: tools for the tests, there before the page's own scripts.
+function tools() {
+  window.violations = [];
+  document.addEventListener('securitypolicyviolation', (event) => window.violations.push(`${event.violatedDirective} ${event.blockedURI}`));
+  // Two pictures later the page has heard about the scrolling and has drawn its answer.
+  const drawn = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+  window.look = () => {
+    const demo = document.querySelector('.demo');
+    const list = demo.getBoundingClientRect();
+    const bright = document.querySelector('[data-now]');
+    const text = bright?.getBoundingClientRect();
+    const rows = [...demo.querySelectorAll('li')];
+    return {
+      y: scrollY,
+      mode: document.querySelector('.story').dataset.mode || 'plain',
+      rows: rows.map((li) => li.dataset.s),
+      icon: demo.querySelector('.icon').dataset.s,
+      words: demo.textContent.replace(/\s+/g, ' '),
+      turn: demo.style.getPropertyValue('--turn'),
+      heights: rows.map((li) => li.offsetHeight).join(),
+      bright: bright?.querySelector('dt').textContent || '',
+      text: text && { top: text.top, bottom: text.bottom },
+      list: { top: list.top, bottom: list.bottom },
+      // Texts still shown while the list covers a part of them.
+      cut: [...document.querySelectorAll('.what h2, .what dl > div')].filter((part) => {
+        const box = part.getBoundingClientRect();
+        return !part.hasAttribute('data-past') && box.top < list.bottom - 1 && box.bottom > list.bottom;
+      }).length,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  };
+  window.go = async (y) => { scrollTo(0, y); await drawn(); return window.look(); };
+  window.walk = async (step) => {
+    const seen = [];
+    const last = document.documentElement.scrollHeight - innerHeight;
+    for (let y = 0; y <= last; y += step) seen.push(await window.go(y));
+    return seen;
+  };
+}
+
+async function open(page, size) {
+  const errors = [];
+  if (size) await page.setViewportSize(size);
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(tools);
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.go(0));
+  return errors;
+}
+
+const look = (page) => page.evaluate(() => window.look());
+const go = (page, y) => page.evaluate((to) => window.go(to), y);
+const settled = (page) => page.waitForFunction(() => document.getAnimations().length === 0);
+
+// Goes down the whole page, and finds the moments the tests are about.
+async function walk(page) {
+  const all = await page.evaluate((step) => window.walk(step), STEP);
+  const end = all.find((at) => at.words === all.at(-1).words);
+  const red = all.filter((at) => at.icon === 'bad');
+  const again = all.filter((at) => at.y > (red.at(-1)?.y ?? Infinity) && at.rows[0] === 'run');
+  const middle = (part) => part[Math.floor(part.length / 2)];
+  return { all, end, red, again, failed: middle(red), rerun: middle(again), story: all.filter((at) => at.y <= end.y) };
+}
+
+for (const size of [DESKTOP, PHONE]) {
+  test.describe(`the story at ${name(size)}`, () => {
+    test('goes from queued through one failure and a new run to all green', async ({ page }) => {
+      const errors = await open(page, size);
+      const { all, end, red, again } = await walk(page);
+      expect(all[0].rows).toEqual(START);
+      expect(red.length).toBeGreaterThan(0);
+      for (const at of red) expect(at.rows, `at ${at.y}`).toEqual(['bad', 'ok', 'ok', 'ok', 'ok']);
+      for (const at of again) expect([at.icon, ...at.rows], `at ${at.y}`).toEqual(['run', 'run', 'ok', 'ok', 'ok', 'ok']);
+      expect([end.icon, ...end.rows]).toEqual(['ok', ...DONE]);
+      // Each change happens once, in this order.
+      const order = all.map((at) => at.rows[0]).filter((state, i, states) => state !== states[i - 1]);
+      expect(order).toEqual(['queued', 'run', 'bad', 'run', 'ok']);
+      expect(new Set(all.map((at) => at.heights)).size, 'no row changes height').toBe(1);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => window.violations)).toEqual([]);
+    });
+
+    test('runs backwards when scrolling back, and shows the right state after a jump', async ({ page }) => {
+      await open(page, size);
+      const start = await look(page);
+      const { end, failed, rerun } = await walk(page);
+      for (const at of [rerun, failed, end, failed]) expect(await go(page, at.y)).toEqual(at);
+      expect(await go(page, 0)).toEqual(start);
+    });
+
+    test('ends with the words the page has without the script', async ({ page }) => {
+      await open(page, size);
+      const { end } = await walk(page);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      expect((await look(page)).words).toBe(end.words);
+    });
+
+    test('shows the number of the change in the failed row', async ({ page }) => {
+      await open(page, size);
+      await go(page, (await walk(page)).failed.y);
+      const row = page.locator('.list li[data-s="bad"]');
+      await expect(row.locator('.why')).toBeVisible();
+      const parts = await row.locator('.branch, .repo').evaluateAll((all) => all.map((part) => {
+        const words = document.createRange();
+        words.selectNodeContents(part);
+        const [own, room] = [words.getBoundingClientRect(), part.closest('small').getBoundingClientRect()];
+        return { text: part.textContent, whole: own.right <= room.right + 0.05 && own.width <= part.getBoundingClientRect().width + 0.05 };
+      }));
+      expect(parts).toEqual([{ text: 'feat/order-history #87', whole: true }, { text: 'portal', whole: true }]);
+    });
+
+    test('nothing moves for 2 seconds while the visitor does not scroll', async ({ page }) => {
+      await open(page, size);
+      const { failed, rerun } = await walk(page);
+      for (const at of [failed, rerun]) {
+        await go(page, at.y);
+        await settled(page);
+        await page.evaluate(() => {
+          window.changes = 0;
+          window.watcher = new MutationObserver((list) => { window.changes += list.length; });
+          window.watcher.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        });
+        const before = await page.screenshot();
+        await page.waitForTimeout(2000);
+        expect(before.equals(await page.screenshot())).toBe(true);
+        expect(await page.evaluate(() => { window.watcher.disconnect(); return window.changes; })).toBe(0);
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      }
+    });
+
+    test('passes axe in every state', async ({ page }) => {
+      await open(page, size);
+      const { end, failed, rerun } = await walk(page);
+      for (const y of [0, failed.y, rerun.y, end.y]) {
+        await go(page, y);
+        await settled(page);
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`), `at ${y}`).toEqual([]);
+      }
+    });
+
+    test('every link can be seen when it has the keyboard, also coming back from the end', async ({ page }) => {
+      await open(page, size);
+      const { end } = await walk(page);
+      const count = await page.locator('a:visible').count();
+      const uncovered = () => page.evaluate(async () => {
+        await window.go(scrollY);
+        const link = document.activeElement;
+        const box = link.getBoundingClientRect();
+        const inside = box.top >= 0 && box.bottom <= innerHeight;
+        return link.tagName === 'A' && inside && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === link
+          && getComputedStyle(link).outlineStyle === 'solid';
+      });
+      for (const [from, key] of [[0, 'Tab'], [end.y, 'Shift+Tab']]) {
+        await go(page, from);
+        for (let i = 0; i < count; i++) {
+          await page.keyboard.press(key);
+          // Away from the links in between, so that each one has to be scrolled to.
+          expect(await uncovered(), `${key} ${i + 1}`).toBe(true);
+          if (key === 'Tab') await go(page, end.y);
+        }
+        // Puts the keyboard's place after the last link.
+        await page.evaluate(() => { const footer = document.querySelector('footer'); footer.tabIndex = -1; footer.focus(); });
+      }
+    });
+
+    test('the button is on the first screen, and the picture says what happens in it', async ({ page }) => {
+      await open(page, size);
+      const button = await page.locator('a.cta:visible').boundingBox();
+      expect(button.y + button.height).toBeLessThanOrEqual(size.height);
+      await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(/^Shipwatcher in the Mac menu bar: a list of runs\. As you scroll/);
+    });
+  });
+}
+
+for (const size of [DESKTOP, { width: 1920, height: 1200 }, { width: 1024, height: 700 }, { width: 820, height: 1180 }, PHONE, { width: 390, height: 664 }, { width: 375, height: 553 }]) {
+  test(`list and texts have room for each other at ${name(size)}`, async ({ page }) => {
+    await open(page, size);
+    const { all, end, red, again, story } = await walk(page);
+    const side = size.width > 960;
+    expect(all[0].mode).toBe(side ? 'side' : 'stack');
+    expect(all.filter((at) => at.sideways > 0)).toEqual([]);
+    expect(red.length * STEP, 'px of scrolling that stay red').toBeGreaterThanOrEqual(300);
+    expect(again.length * STEP, 'px of scrolling for the new run').toBeGreaterThanOrEqual(300);
+
+    const lit = story.slice(story.findIndex((at) => at.bright));
+    expect([...new Set(lit.map((at) => at.bright))]).toEqual(['GitHub Actions runs', 'All your projects', 'A window for the details', 'Your token']);
+    expect(lit[0].y, 'the first text is bright before the failure').toBeLessThan(red[0].y);
+    for (const at of lit) {
+      expect(at.text.top, `the bright text is on screen at ${at.y}`).toBeGreaterThanOrEqual(side ? 0 : at.list.bottom);
+      expect(at.text.bottom, `the bright text is on screen at ${at.y}`).toBeLessThanOrEqual(size.height);
+      expect(at.list.top, `the whole list is on screen at ${at.y}`).toBeGreaterThanOrEqual(0);
+      expect(at.list.bottom, `the whole list is on screen at ${at.y}`).toBeLessThanOrEqual(size.height);
+    }
+    if (!side) expect(all.filter((at) => at.cut).map((at) => at.y), 'no text is shown half behind the list').toEqual([]);
+    expect(all.at(-1).list.top, 'the list is let go').toBeLessThan(end.list.top);
+  });
+}
+
+test('scrolling is the browser\'s own', async ({ page }) => {
+  expect(fs.readFileSync(path.join(PUBLIC, 'scroll.js'), 'utf8')).not.toMatch(/wheel|touch(start|move)|preventDefault/);
+  expect(fs.readFileSync(path.join(PUBLIC, 'style.css'), 'utf8')).not.toMatch(/scroll-snap|scroll-behavior|overscroll/);
+  await open(page, DESKTOP);
+  await page.mouse.move(400, 400);
+  for (const y of [300, 600, 900]) {
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+  }
+});
+
+const expectPlain = async (page) => {
+  await expect(page.locator('.story')).not.toHaveAttribute('data-mode');
+  const at = await look(page);
+  expect([at.icon, ...at.rows]).toEqual(['ok', ...DONE]);
+  expect(at.sideways).toBe(0);
+  await expect(page.locator('.list li:visible')).toHaveCount(5);
+  await expect(page.locator('.what dt:visible, .what dd:visible')).toHaveCount(8);
+  await expect(page.locator('[data-past], [data-now]')).toHaveCount(0);
+  expect(await page.locator('.demo').evaluate((demo) => getComputedStyle(demo).position)).toBe('static');
+  await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(/All have passed/);
+};
+
+test.describe('the plain, finished page shows', () => {
+  for (const size of [DESKTOP, PHONE]) {
+    test(`with reduced motion at ${name(size)}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, size);
+      await expectPlain(page);
+    });
+
+    test(`with 200% text at ${name(size)}`, async ({ page }) => {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Page.enable');
+      await session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+      await open(page, size);
+      await expectPlain(page);
+    });
+
+    test(`when the script is blocked or fails at ${name(size)}`, async ({ page }) => {
+      let answer = (route) => route.abort();
+      await page.route('**/scroll.js', (route) => answer(route));
+      await open(page, size);
+      await expectPlain(page);
+      answer = (route) => route.fulfill({ contentType: 'text/javascript', body: 'throw new Error("broken")' });
+      await page.reload();
+      await expectPlain(page);
+    });
+  }
+
+  for (const size of [{ width: 1440, height: 420 }, { width: 320, height: 640 }]) {
+    test(`at ${name(size)}`, async ({ page }) => {
+      await open(page, size);
+      await expectPlain(page);
+    });
+  }
+
+  test('as soon as reduced motion is turned on, and the story comes back after', async ({ page }) => {
+    await open(page, DESKTOP);
+    await go(page, 900);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expectPlain(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('.story')).toHaveAttribute('data-mode', 'side');
+  });
+
+  test('while the window is too low, and the story comes back after', async ({ page }) => {
+    await open(page, PHONE);
+    await go(page, 900);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expectPlain(page);
+    await page.setViewportSize(PHONE);
+    await expect(page.locator('.story')).toHaveAttribute('data-mode', 'stack');
+  });
+});
+
+for (const [size, other] of [[DESKTOP, { width: 1200, height: 760 }], [PHONE, { width: 430, height: 932 }]]) {
+  test(`a new window size keeps the visitor's place, from ${name(size)} to ${name(other)}`, async ({ page }) => {
+    await open(page, size);
+    const { failed } = await walk(page);
+    await go(page, failed.y);
+    await page.setViewportSize(other);
+    await expect.poll(async () => { const at = await look(page); return [at.icon, at.list.top >= 0]; }).toEqual(['bad', true]);
+  });
+
+  test(`a page opened again halfway shows that moment at ${name(size)}`, async ({ page }) => {
+    await open(page, size);
+    const { failed } = await walk(page);
+    await go(page, failed.y);
+    await page.reload();
+    await expect.poll(() => look(page)).toEqual(failed);
+  });
+}

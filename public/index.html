@@ -22,6 +22,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/device.js"></script>
+<!-- Browsers that know "blocking" wait for this script, so the finished list does not flash first. -->
+<script src="/scroll.js" defer blocking="render"></script>
 </head>
 <body>
 
@@ -44,7 +46,7 @@
     <p class="note">Early release. Needs Apple silicon and macOS 14 or later. <a href="https://github.com/AndiCoding/Shipwatcher#download">How to install it</a></p>
   </div>
 
-  <!-- The corner of a Mac's screen: the finished run list hangs from its icon. -->
+  <!-- The corner of a Mac's screen: the finished run list hangs from its icon. scroll.js plays the way to it. -->
   <div class="demo">
     <div class="screen" role="img" aria-label="Shipwatcher in the Mac menu bar: a list of five runs. All have passed, and the icon is green.">
       <div class="bar">

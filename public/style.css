@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: dark;
-  --page: #111214; --raise: #1a1b1e; --line: #34373c; --ink: #f2f3f3; --soft: #a9adb4;
+  --page: #111214; --raise: #1a1b1e; --line: #34373c; --ink: #f2f3f3; --soft: #a9adb4; --dim: #80858d;
   --action: #3dff9e; --on: #0c1210; --run: #38d9ff; --ok: #3dff9e; --bad: #ff5c6c;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sign: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -70,7 +70,7 @@ main { overflow-x: clip; }
 [data-s="ok"] :is(.mark, .dot), [data-s="bad"] :is(.mark, .dot) { background-color: var(--disc); }
 [data-s="ok"] .tick, [data-s="bad"] .cross { display: block; }
 [data-s="queued"] .mark { border: 1.5px dashed var(--soft); }
-[data-s="run"] :is(.mark, .dot) { border-color: var(--run); border-left-color: #0000; }
+[data-s="run"] :is(.mark, .dot) { border-color: var(--run); border-left-color: #0000; transform: rotate(var(--turn, 0deg)); }
 [data-s="run"] .age { color: var(--run); }
 [data-s="bad"] .why { display: inline; }
 li[data-s="bad"] { background: color-mix(in srgb, var(--bad) 9%, #0000); }
@@ -102,6 +102,50 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .93
 }
 /* In px, not em: a large font size setting must not switch to the smaller text. */
 @media (max-width: 640px) { .lead { font-size: 1.125rem; } }
+
+/* The scroll story. scroll.js sets data-mode only when there is room and motion is welcome:
+   "side" puts the list beside the texts, "stack" puts it above them.
+   --row, --start, --lift, --pin, --level, --gap, --hold, --tail and --after are lengths it has measured. */
+.probe { position: fixed; top: 0; width: calc(100vw + 1em); height: 100vh; height: 100svh; visibility: hidden; }
+[data-mode] .demo { position: sticky; top: var(--pin); }
+[data-mode] .what { margin-bottom: var(--tail); padding-top: 0; }
+[data-mode] .what::before { display: none; }
+[data-mode] .what dl div { grid-template-columns: minmax(0, 1fr); }
+[data-mode] .what div + div { margin-top: var(--gap); }
+/* The last text waits beside the list until the new run has passed. */
+[data-mode] .what div:last-child { position: sticky; top: var(--level); }
+[data-mode] dl::after { content: ""; display: block; height: var(--hold); }
+[data-mode] dt { font: 700 1.5rem/1.1 var(--sign); }
+[data-mode] :is(dt, dd) { color: var(--dim); }
+[data-mode] [data-now] :is(dt, dd) { color: var(--ink); }
+[data-mode] + .later { padding-top: var(--after); }
+/* One line per row, as in the app: a failed row must not grow and push the others down. */
+[data-mode] small { display: flex; white-space: nowrap; }
+[data-mode] .repo { overflow: hidden; text-overflow: ellipsis; }
+[data-mode] :is(.branch, .why) { flex: none; }
+
+[data-mode="side"] { grid-template-rows: var(--row) auto; padding-top: calc(72px + var(--lift)); }
+[data-mode="side"] dt { font-size: 2.25rem; line-height: 1.05; }
+[data-mode="side"] dd { font-size: 1.25rem; line-height: 1.5; }
+[data-mode="side"] .what dl div { gap: 8px; padding: 20px 0; }
+[data-mode="side"] .demo { grid-area: 1 / 2 / 3; align-self: start; margin-top: var(--start); }
+[data-mode="side"] .what { grid-column: 1; margin-top: clamp(112px, 16vh, 200px); }
+
+[data-mode="stack"] { display: flow-root; }
+/* A text that has had its turn fades out before it passes behind the list. */
+[data-mode="stack"] [data-past] { opacity: 0; }
+[data-mode="stack"] .demo { z-index: 1; margin-top: 44px; padding: 12px 0 28px; background: linear-gradient(var(--page) calc(100% - 28px), #0000); }
+[data-mode="stack"] .what { margin-top: 36px; }
+[data-mode="stack"] .bar { min-height: 34px; }
+[data-mode="stack"] .list { margin-top: 6px; }
+[data-mode="stack"] li { column-gap: 10px; padding: 5px 14px; }
+[data-mode="stack"] .list > p { padding: 7px 14px; }
+[data-mode="stack"] :is(.why, .branch) { margin-right: 6px; }
+/* On a low screen the oldest run makes room for the texts. */
+[data-mode="stack"] .list > p:last-child, [data-mode][data-low] li:last-child { display: none; }
+
+/* Set after the first picture, so that nothing fades while the page opens. */
+[data-live] :is(.mark, .dot, li, dt, dd, h2, dl div) { transition: .25s; transition-property: background-color, border-color, box-shadow, color, opacity; }
 
 /* Forced colors drops backgrounds, so the list's own colors become system colors and the status shapes stay. */
 @media (forced-colors: active) {
