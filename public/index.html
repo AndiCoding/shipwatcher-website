@@ -22,7 +22,6 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/device.js"></script>
-<script src="/demo.js" defer></script>
 </head>
 <body>
 
@@ -30,54 +29,54 @@
 <svg class="symbols" aria-hidden="true">
 <symbol id="icon-crane" viewBox="0 0 18 18"><path d="M4 16V2.8h12M4 6.6l3.6-3.8M1.8 16h4.4M12.2 2.8v3.6"/><rect x="8" y="6.6" width="8.6" height="5.2" rx=".8" fill="currentColor" stroke="none"/></symbol>
 <symbol id="icon-ok" viewBox="0 0 10 10"><path d="M2 5.4 4.2 7.6 8 2.8"/></symbol>
+<symbol id="icon-bad" viewBox="0 0 10 10"><path d="M2.6 2.6l4.8 4.8M7.4 2.6 2.6 7.4"/></symbol>
 <symbol id="icon-system" viewBox="0 0 54 16"><path d="M2 6.500a9 9 0 0 1 14 0M5 9.500a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><circle cx="9" cy="12.500" r="1.500"/><rect x="28.800" y="3.800" width="20" height="9.400" rx="2.600" fill="none" stroke="currentColor" stroke-width="1.300"/><rect x="30.800" y="5.800" width="13" height="5.400" rx="1"/><rect x="50.300" y="6.800" width="1.600" height="3.400" rx=".8"/></symbol>
 </svg>
 
 <header class="wrap"><p class="brand"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</p></header>
 
 <main>
-<div class="wrap hero">
-  <div>
+<div class="wrap story">
+  <div class="intro">
     <h1>See if your change works</h1>
     <p class="lead">Visibility is a good DevOps principle. Shipwatcher shows your GitHub Actions runs in the Mac menu bar, so you quickly see what passed and what failed.</p>
     <a class="cta get-mac" href="https://github.com/AndiCoding/Shipwatcher/releases/latest/download/Shipwatcher.dmg">Download for Mac</a><a class="cta away" href="https://github.com/AndiCoding/Shipwatcher">See it on GitHub</a>
     <p class="note">Early release. Needs Apple silicon and macOS 14 or later. <a href="https://github.com/AndiCoding/Shipwatcher#download">How to install it</a></p>
   </div>
 
-  <!-- The corner of a Mac's screen: the run list hangs from its icon. demo.js plays it once. -->
+  <!-- The corner of a Mac's screen: the finished run list hangs from its icon. -->
   <div class="demo">
-    <div role="img" aria-label="Shipwatcher in the Mac menu bar: a list of five runs. The icon turns green when the runs in progress have passed.">
+    <div class="screen" role="img" aria-label="Shipwatcher in the Mac menu bar: a list of five runs. All have passed, and the icon is green.">
       <div class="bar">
-        <span class="icon" data-s="ok"><svg class="crane"><use href="#icon-crane"/></svg><span class="dot"><svg><use href="#icon-ok"/></svg></span></span>
+        <span class="icon" data-s="ok"><svg class="crane"><use href="#icon-crane"/></svg><span class="dot"><svg class="tick"><use href="#icon-ok"/></svg><svg class="cross"><use href="#icon-bad"/></svg></span></span>
         <svg class="sys"><use href="#icon-system"/></svg>
-        <span>14:32</span>
+        <span class="clock">14:32</span>
       </div>
       <div class="list">
         <p><strong>Shipwatcher</strong><span>Open Shipwatcher</span></p>
         <ol>
-          <li data-row="0" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Add order history</b><span class="age">1 min</span><small>feat/order-history #87 &nbsp; <span class="repo">customer-portal</span></small></li>
-          <li data-row="1" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Fix focus order in menu</b><span class="age">1 min</span><small>fix/menu-focus #128 &nbsp; <span class="repo">mobile-app</span></small></li>
-          <li data-row="2" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Cache product images</b><span class="age">1 min</span><small>main &nbsp; <span class="repo">web-shop</span></small></li>
-          <li data-row="3" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Share price rules</b><span class="age">12 min</span><small>refactor/price-rules #54 &nbsp; <span class="repo">shop-api</span></small></li>
-          <li data-row="4" data-s="ok"><span class="mark"><svg><use href="#icon-ok"/></svg></span><b>Update payment library</b><span class="age">1 h</span><small>chore/payment-library #31 &nbsp; <span class="repo">billing</span></small></li>
+          <li data-s="ok"><span class="mark"><svg class="tick"><use href="#icon-ok"/></svg><svg class="cross"><use href="#icon-bad"/></svg></span><b>Add order history</b><span class="age">now</span><small><span class="why">Tests failed</span><span class="branch">feat/order-history #87</span> <span class="repo">portal</span></small></li>
+          <li data-s="ok"><span class="mark"><svg class="tick"><use href="#icon-ok"/></svg></span><b>Fix focus order in menu</b><span class="age">4 min</span><small><span class="branch">fix/menu-focus #128</span> <span class="repo">mobile-app</span></small></li>
+          <li data-s="ok"><span class="mark"><svg class="tick"><use href="#icon-ok"/></svg></span><b>Cache product images</b><span class="age">5 min</span><small><span class="branch">main</span> <span class="repo">web-shop</span></small></li>
+          <li data-s="ok"><span class="mark"><svg class="tick"><use href="#icon-ok"/></svg></span><b>Share price rules</b><span class="age">12 min</span><small><span class="branch">refactor/price-rules #54</span> <span class="repo">shop-api</span></small></li>
+          <li data-s="ok"><span class="mark"><svg class="tick"><use href="#icon-ok"/></svg></span><b>Update payment library</b><span class="age">1 h</span><small><span class="branch">chore/payment-library #31</span> <span class="repo">billing</span></small></li>
         </ol>
-        <p><span>Updated 14:32</span><span>Updates automatically</span></p>
+        <p><span>Updated <span class="clock">14:32</span></span><span>Updates automatically</span></p>
       </div>
     </div>
-    <button class="again" type="button" hidden>Replay</button>
   </div>
-</div>
 
-<section class="what"><div class="wrap">
-  <h2>What it does today</h2>
-  <dl>
-    <div><dt>GitHub Actions runs</dt><dd>In the Mac menu bar: running, queued, passed and failed</dd></div>
-    <div><dt>All your projects</dt><dd>One list for the repos you pick, from one account or several</dd></div>
-    <div><dt>A window for the details</dt><dd>Sort and search your runs, see their jobs, and open them on GitHub</dd></div>
-    <div><dt>Your token</dt><dd>Kept in your Mac’s Keychain. It only has to read runs and deployments, not your code</dd></div>
-  </dl>
-  <p class="later">Planned, not in this version: a Windows app, GitLab, Bitbucket, GitHub sign-in without a token, and job logs.</p>
-</div></section>
+  <section class="what">
+    <h2>What it does today</h2>
+    <dl>
+      <div><dt>GitHub Actions runs</dt><dd>In the Mac menu bar: running, queued, passed and failed</dd></div>
+      <div><dt>All your projects</dt><dd>One list for the repos you pick, from one account or several</dd></div>
+      <div><dt>A window for the details</dt><dd>Sort and search your runs, see their jobs, and open them on GitHub</dd></div>
+      <div><dt>Your token</dt><dd>Kept in your Mac’s Keychain. It only has to read runs and deployments, not your code</dd></div>
+    </dl>
+  </section>
+</div>
+<p class="wrap later">Planned, not in this version: a Windows app, GitLab, Bitbucket, GitHub sign-in without a token, and job logs.</p>
 </main>
 
 <footer><p class="wrap">This page uses no cookies and no tracking.</p></footer>
