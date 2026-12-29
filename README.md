@@ -15,7 +15,8 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 ## Editing
 - The page is dark only. Its colors are the variables at the top of `style.css`; color means status, as in the app.
 - The content policy allows no `style` attributes or inline scripts.
-- The run list in the hero is plain HTML in `index.html`, showing the finished state. `demo.js` plays it once (rows with `data-row`) when the list comes into view, and not by itself with reduced motion.
+- The run list is plain HTML in `index.html`, showing the finished state. `scroll.js` ties it to the scroll position: the list stays in place while the feature texts pass, and its runs go from queued through one failure to all passed. Nothing moves unless the visitor scrolls. The story is the `PLAN` table in `scroll.js`; its last state must match the HTML.
+- The finished page shows, with nothing pinned, without JavaScript, with reduced motion, with text at about 125% or larger, and in windows that are too low for the list and a text or narrower than 350px.
 - There are two buttons, of which one shows: the Mac download, and "See it on GitHub" for Windows, phones and tablets (chosen by `device.js`).
 
 ## The app's repository address

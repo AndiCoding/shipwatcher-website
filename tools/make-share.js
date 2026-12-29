@@ -9,16 +9,16 @@ const server = spawn(process.execPath, [path.join(__dirname, '..', 'tests', 'ser
 (async () => {
   await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('exit', () => reject(new Error('server did not start'))); });
   const browser = await chromium.launch({ channel: 'chrome' });
-  // Reduced motion, so the demo stands still on the finished run list.
+  // Reduced motion, so the page shows the finished run list.
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
   await page.goto(`http://localhost:${port}/`);
   // The content policy blocks added style sheets, so the layout is set on the elements.
   await page.evaluate(async () => {
     const set = (selector, styles) => { for (const element of document.querySelectorAll(selector)) Object.assign(element.style, styles); };
-    set('.lead, .cta, .note, .again, section, footer', { display: 'none' });
+    set('.lead, .cta, .note, .what, .later, footer', { display: 'none' });
     set('.brand', { fontSize: '34px', gap: '16px', padding: '44px 0 0' });
     set('.brand .crane', { width: '46px', height: '46px' });
-    set('.hero', { padding: '12px 0 0', gap: '40px', gridTemplateColumns: 'minmax(0, 1fr) 440px' });
+    set('.story', { padding: '12px 0 0', gap: '40px', gridTemplateColumns: 'minmax(0, 1fr) 440px' });
     set('h1', { fontSize: '112px' });
     set('.demo', { zoom: '1.1' });
     await document.fonts.ready;
