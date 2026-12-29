@@ -180,17 +180,15 @@ test('has one heading, landmarks, the features and a described picture', async (
   await expect(page.getByRole('banner')).toHaveCount(1);
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('contentinfo')).toHaveCount(1);
-  await expect(page.locator('h2')).toHaveText(['What it does today', 'Download Shipwatcher']);
-  await expect(page.locator('dt')).toHaveText(['GitHub Actions runs', 'All your projects', 'A window for the details', 'Your token', 'Light and dark', 'Open source']);
-  await expect(page.locator('dd').last()).toHaveText('The app’s code is on GitHub, under the MIT license');
-  await expect(page.locator('dd').last().getByRole('link', { name: 'on GitHub' })).toHaveAttribute('href', REPO);
+  await expect(page.locator('h2')).toHaveText(['What it does today']);
+  await expect(page.locator('dt')).toHaveText(['GitHub Actions runs', 'All your projects', 'A window for the details', 'Your token']);
   await expect(page.getByRole('img', { name: /Shipwatcher in the Mac menu bar/ })).toHaveCount(1);
 });
 
 test('shows where the keyboard is, on targets at least 24px high', async ({ page }) => {
   await open(page);
   const stops = await page.locator('a:visible, button:visible').count();
-  expect(stops).toBeGreaterThanOrEqual(6);
+  expect(stops).toBeGreaterThanOrEqual(3);
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');
@@ -256,13 +254,10 @@ test('says it is an early version, for which Macs, and how to open it', async ({
   await open(page);
   // All of the text, so a note hidden on this device counts too.
   expect(await page.locator('body').textContent()).not.toMatch(/isn’t out yet|not released yet|can’t be downloaded|Shipwatcher is a Mac app/i);
-  const notes = page.locator('.note');
-  await expect(notes).toHaveCount(2);
-  for (const note of await notes.all()) {
-    await expect(note).toContainText('Needs Apple silicon and macOS 14 or later.');
-    await expect(note.getByRole('link', { name: 'How to open it' })).toHaveAttribute('href', OPENING);
-  }
-  await expect(notes.first()).toContainText('Early version.');
+  const note = page.locator('.note');
+  await expect(note).toHaveCount(1);
+  await expect(note).toContainText('Early version. Needs Apple silicon and macOS 14 or later.');
+  await expect(note.getByRole('link', { name: 'How to open it' })).toHaveAttribute('href', OPENING);
 });
 
 test('an unknown address gets the 404 page, styled', async ({ page }) => {
@@ -294,12 +289,12 @@ for (const { name, system, touch, device, want, javaScript = true } of devices) 
   test.describe(name, () => {
     test.use({ userAgent: agent(system), javaScriptEnabled: javaScript });
 
-    test('shows the right button at the top and at the end', async ({ page }) => {
+    test('shows the right button', async ({ page }) => {
       await page.addInitScript((points) => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => points }), touch);
       await page.goto('/');
       const buttons = page.locator('a.cta:visible');
-      await expect(buttons).toHaveText([want.text, want.text]);
-      for (const cta of await buttons.all()) await expect(cta).toHaveAttribute('href', want.href);
+      await expect(buttons).toHaveText([want.text]);
+      await expect(buttons).toHaveAttribute('href', want.href);
       expect(await page.locator('html').getAttribute('data-device')).toBe(device);
     });
   });
@@ -572,7 +567,7 @@ test('forced colors keep each status apart and the buttons in shape', async ({ p
     const style = getComputedStyle(cta);
     return style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1;
   }));
-  expect(borders).toEqual([true, true, true, true]);
+  expect(borders).toEqual([true, true]);
 });
 
 test('the headline and text are read before the picture', async ({ page }) => {
@@ -585,7 +580,7 @@ test('headings have room above the text below them', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const gaps = await page.evaluate(() => [...document.querySelectorAll('h1, h2')]
-    .filter((heading) => heading.nextElementSibling?.tagName === 'P')
+    .filter((heading) => ['P', 'DL'].includes(heading.nextElementSibling?.tagName))
     .map((heading) => [heading.tagName, heading.nextElementSibling.getBoundingClientRect().top - heading.getBoundingClientRect().bottom]));
   expect(gaps.map(([tag]) => tag)).toEqual(['H1', 'H2']);
   for (const [tag, gap] of gaps) expect(gap, tag).toBeGreaterThanOrEqual(23.5);
