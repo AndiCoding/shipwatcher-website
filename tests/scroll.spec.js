@@ -301,6 +301,14 @@ const expectPlain = async (page) => {
 };
 
 test.describe('the plain, finished page shows', () => {
+  test('with 200% text, also where the large list and texts would fit', async ({ page }) => {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+    await open(page, { width: 2400, height: 2400 });
+    await expectPlain(page);
+  });
+
   for (const size of [DESKTOP, PHONE]) {
     test(`with reduced motion at ${name(size)}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -353,13 +361,18 @@ test.describe('the plain, finished page shows', () => {
   });
 });
 
-for (const [size, other] of [[DESKTOP, { width: 1200, height: 760 }], [PHONE, { width: 430, height: 932 }]]) {
+for (const [size, other] of [[DESKTOP, { width: 1100, height: 560 }], [PHONE, { width: 375, height: 553 }]]) {
   test(`a new window size keeps the visitor's place, from ${name(size)} to ${name(other)}`, async ({ page }) => {
     await open(page, size);
-    const { failed } = await walk(page);
-    await go(page, failed.y);
-    await page.setViewportSize(other);
-    await expect.poll(async () => { const at = await look(page); return [at.icon, at.list.top >= 0]; }).toEqual(['bad', true]);
+    const { end, red, again } = await walk(page);
+    // The first and last position of a state: the same number of px is another state in the other window.
+    for (const at of [red[0], red.at(-1), again[0], again.at(-1), end]) {
+      await go(page, at.y);
+      await page.setViewportSize(other);
+      await expect.poll(async () => { const now = await look(page); return [now.icon, ...now.rows]; }, `from ${at.y}`).toEqual([at.icon, ...at.rows]);
+      await page.setViewportSize(size);
+      await expect.poll(async () => Math.abs((await look(page)).y - at.y), `back to ${at.y}`).toBeLessThanOrEqual(2);
+    }
   });
 
   test(`a page opened again halfway shows that moment at ${name(size)}`, async ({ page }) => {
