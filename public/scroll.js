@@ -3,8 +3,6 @@
 // Without this script, with reduced motion, large text or too little room, the finished page shows.
 (function () {
   var story = document.querySelector('.story');
-  if (!story || !('ResizeObserver' in window)) return;
-  var main = story.parentNode;
   var intro = story.querySelector('.intro');
   var demo = story.querySelector('.demo');
   var picture = demo.querySelector('.screen');
@@ -16,6 +14,7 @@
   var texts = Array.from(what.querySelectorAll('dl > div'));
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
   var narrow = matchMedia('(max-width: 60em)');
+  var PLAIN = story.className;
   var FINISHED = picture.getAttribute('aria-label');
   var PLAYING = 'Shipwatcher in the Mac menu bar: a list of runs. As you scroll, they go from queued to passed. One fails and turns the icon red, then a new run of the same change passes.';
 
@@ -40,7 +39,11 @@
   var headingEnd = 0; // the scroll position where a phone's list reaches the heading
   var current = -1; // the bright text
   var now = END;
-  var width = 0;
+  var y = scrollY;
+  var place = null; // where the visitor was: the story time, and the px past its end (or from the top, before it)
+  var still = y; // where the plain page was put
+  var reading = null; // the text the visitor scrolled to in the plain page, -1 above them all
+  var size = '';
   var seen = '';
   var frame = 0;
 
@@ -54,26 +57,26 @@
   }
 
   function draw() {
-    var states = PLAN.map(function (plan, i) {
-      var step = plan.filter(function (change) { return change[0] <= now; }).pop();
+    var states = PLAN.map((plan, i) => {
+      var step = plan.filter((change) => change[0] <= now).pop();
       rows[i].dataset.s = step[1];
       rows[i].querySelector('.age').textContent = age(step[1], (now - step[0]) * MINUTES);
       return step[1];
     });
     // The app's own rule: failed goes first, then running, otherwise passed.
-    icon.dataset.s = ['bad', 'run', 'ok'].find(function (state) { return states.includes(state); });
-    clocks.forEach(function (node) { node.textContent = pair((LAST_CLOCK - (END - now) * MINUTES) / 60); });
+    icon.dataset.s = ['bad', 'run', 'ok'].find((state) => states.includes(state));
+    clocks.forEach((node) => { node.textContent = pair((LAST_CLOCK - (END - now) * MINUTES) / 60); });
 
     // The bright text is the one nearest the level of the list, for as long as all of it can be seen.
     var nearest = reach;
     current = -1;
-    if (stops) levels.forEach(function (level, i) {
+    levels.forEach((level, i) => {
       var far = i === 3 ? Math.max(0, level - scrollY) : Math.abs(level - scrollY);
       if (far <= nearest) { nearest = far; current = i; }
     });
-    texts.forEach(function (text, i) {
+    texts.forEach((text, i) => {
       text.toggleAttribute('data-now', i === current);
-      text.toggleAttribute('data-past', !!stops && i < 3 && i !== current && scrollY > levels[i]);
+      text.toggleAttribute('data-past', i !== current && scrollY > levels[i]);
     });
     heading.toggleAttribute('data-past', !!stops && scrollY > headingEnd);
   }
@@ -88,13 +91,23 @@
   function follow() {
     frame = 0;
     // A window that was just turned scrolls by itself; layout() then goes back to the right place.
-    if (!stops || probe.offsetWidth !== width) return;
-    now = convert(scrollY, stops, TIMES);
-    demo.style.setProperty('--turn', Math.round(scrollY * 0.8) % 360 + 'deg');
-    draw();
+    if (room() !== size) return;
+    y = scrollY;
+    if (stops) {
+      now = convert(y, stops, TIMES);
+      demo.style.setProperty('--turn', Math.round(y * 0.8) % 360 + 'deg');
+      draw();
+    } else reading = Math.abs(y - still) > 40 ? nearest() : null;
   }
 
-  function measure(name, value) { main.style.setProperty('--' + name, Math.round(value) + 'px'); }
+  // The plain page's text nearest the middle of the window.
+  function nearest() {
+    var far = texts.map((node) => Math.abs(top(node) + node.offsetHeight / 2 - y - innerHeight / 2));
+    return top(heading) - y > innerHeight / 2 ? -1 : far.indexOf(Math.min(...far));
+  }
+
+  function measure(name, value) { story.parentNode.style.setProperty('--' + name, Math.round(value) + 'px'); }
+  function room() { return probe.offsetWidth + ' ' + probe.offsetHeight; }
   function top(node) { return node.getBoundingClientRect().top + scrollY; }
 
   // Returns the scroll positions of the story, or null when the effect must stay off.
@@ -105,13 +118,12 @@
     var row = Math.max(intro.offsetHeight, demo.offsetHeight); // both are centered in the plain page
     measure('row', row);
     measure('start', (row - demo.offsetHeight) / 2);
-    ['lift', 'pin', 'gap', 'hold', 'tail', 'after'].forEach(function (name) { measure(name, 0); });
-    delete story.dataset.low;
-    story.dataset.mode = side ? 'side' : 'stack';
-    if (!side && demo.offsetHeight > view / 2) story.dataset.low = '';
+    ['lift', 'pin', 'gap', 'hold', 'tail', 'after'].forEach((name) => { measure(name, 0); });
+    story.classList.add('pinned', side ? 'side' : 'stack');
+    if (!side && demo.offsetHeight > view / 2) story.classList.add('low');
 
     var list = demo.offsetHeight;
-    var text = Math.max.apply(null, texts.map(function (node) { return node.offsetHeight; }));
+    var text = Math.max(...texts.map((node) => node.offsetHeight));
     var free = view - list;
     var pitch = Math.min(view * 0.6, 360); // from one text to the next
     var pin = 0, line;
@@ -133,7 +145,7 @@
     measure('pin', pin);
     measure('gap', pitch - text);
 
-    levels = texts.map(function (node) { return top(node) + node.offsetHeight / 2 - line; });
+    levels = texts.map((node) => top(node) + node.offsetHeight / 2 - line);
     headingEnd = top(heading) - list;
     // The failure and the new run last as long as it takes to notice them, however close the texts are.
     var beat = Math.max(pitch * 0.9, 340);
@@ -155,23 +167,28 @@
   }
 
   function layout() {
-    var before = stops && stops[4]; // where the story ended until now
-    var from = scrollY;
-    delete story.dataset.live;
-    delete story.dataset.mode;
+    if (stops) place = { now, past: y - (now && stops[4]) };
+    story.className = PLAIN;
     stops = arrange();
-    if (!stops) delete story.dataset.mode;
-    width = probe.offsetWidth;
+    if (!stops) story.className = PLAIN;
+    size = room();
     picture.setAttribute('aria-label', stops ? PLAYING : FINISHED);
-    // After a resize or a rotation, stay at the same moment of the story.
-    if (stops) {
-      var to = before === null || !now ? from : now < END ? convert(now, TIMES, stops) : stops[4] + Math.max(0, from - before);
-      if (to !== scrollY) scrollTo(0, to);
-    } else if (before && current > -1 && now < END) texts[current].scrollIntoView({ block: 'center' });
-    now = END;
-    if (!stops) return draw();
+    if (!stops) {
+      if (current > -1) texts[current].scrollIntoView({ block: 'center' });
+      y = scrollY;
+      still = reading === null ? y : Infinity; // a visitor who has scrolled stays the one who decides
+      now = END;
+      levels = [];
+      return draw();
+    }
+    // After a resize or a rotation, stay at the same moment of the story, or at the text read since.
+    var to = y;
+    if (reading !== null) to = levels[reading] || y;
+    else if (place) to = place.now % END ? convert(place.now, TIMES, stops) : place.past + (place.now && stops[4]);
+    reading = null;
+    if (to !== scrollY) scrollTo(0, to);
     follow();
-    requestAnimationFrame(function () { requestAnimationFrame(function () { story.dataset.live = ''; }); });
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (stops) story.classList.add('live'); }));
   }
 
   // Its size changes with the window and the text size, but not when a phone browser hides its toolbars.
@@ -180,14 +197,14 @@
   document.body.appendChild(probe);
 
   function check() {
-    var size = [probe.offsetWidth, probe.offsetHeight, intro.offsetWidth, intro.offsetHeight].join();
-    if (size !== seen) layout();
-    seen = size;
+    var sizes = [room(), intro.offsetWidth, intro.offsetHeight].join();
+    if (sizes !== seen) layout();
+    seen = sizes;
   }
   check();
   var watcher = new ResizeObserver(check);
   watcher.observe(probe);
   watcher.observe(intro); // the font arrived
   reduced.addEventListener('change', layout);
-  addEventListener('scroll', function () { if (!frame) frame = requestAnimationFrame(follow); }, { passive: true });
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(follow); }, { passive: true });
 })();

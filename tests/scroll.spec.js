@@ -26,7 +26,7 @@ function tools() {
     const rows = [...demo.querySelectorAll('li')];
     return {
       y: scrollY,
-      mode: document.querySelector('.story').dataset.mode || 'plain',
+      mode: ['side', 'stack'].find((mode) => document.querySelector('.story.pinned')?.classList.contains(mode)) || 'plain',
       rows: rows.map((li) => li.dataset.s),
       icon: demo.querySelector('.icon').dataset.s,
       words: demo.textContent.replace(/\s+/g, ' '),
@@ -214,11 +214,25 @@ for (const size of [DESKTOP, { width: 1920, height: 1200 }, { width: 1024, heigh
   });
 }
 
-for (const size of [DESKTOP, { width: 1024, height: 700 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+for (const size of [DESKTOP, { width: 1024, height: 700 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 },
+  { width: 1280, height: 645 }, { width: 1280, height: 665 }, { width: 1280, height: 688 }, { width: 1280, height: 689 }]) {
   test(`the first screen does not cut the next heading at ${name(size)}`, async ({ page }) => {
     await open(page, size);
     const heading = await page.locator('h2').boundingBox();
     expect(heading.y + heading.height <= size.height || heading.y >= size.height, `heading from ${heading.y}, ${heading.height} high`).toBe(true);
+  });
+}
+
+for (const width of [350, 360]) {
+  test(`the failed row is not cut on a phone ${width}px wide`, async ({ page }) => {
+    await open(page, { width, height: 700 });
+    await go(page, (await walk(page)).failed.y);
+    const [words, room] = await page.locator('.list li[data-s="bad"] .repo').evaluate((repo) => {
+      const range = document.createRange();
+      range.selectNodeContents(repo);
+      return [range.getBoundingClientRect().width, repo.getBoundingClientRect().width];
+    });
+    expect(room).toBeGreaterThanOrEqual(words - 0.05);
   });
 }
 
@@ -275,7 +289,7 @@ test('scrolling is the browser\'s own', async ({ page }) => {
 });
 
 const expectPlain = async (page) => {
-  await expect(page.locator('.story')).not.toHaveAttribute('data-mode');
+  await expect(page.locator('.story')).toHaveClass('wrap story');
   const at = await look(page);
   expect([at.icon, ...at.rows]).toEqual(['ok', ...DONE]);
   expect(at.sideways).toBe(0);
@@ -326,7 +340,7 @@ test.describe('the plain, finished page shows', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expectPlain(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(page.locator('.story')).toHaveAttribute('data-mode', 'side');
+    await expect(page.locator('.story')).toHaveClass(/pinned side/);
   });
 
   test('while the window is too low, and the story comes back after', async ({ page }) => {
@@ -335,7 +349,7 @@ test.describe('the plain, finished page shows', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await expectPlain(page);
     await page.setViewportSize(PHONE);
-    await expect(page.locator('.story')).toHaveAttribute('data-mode', 'stack');
+    await expect(page.locator('.story')).toHaveClass(/pinned stack/);
   });
 });
 
@@ -356,3 +370,43 @@ for (const [size, other] of [[DESKTOP, { width: 1200, height: 760 }], [PHONE, { 
     await expect.poll(() => look(page)).toEqual(failed);
   });
 }
+
+test.describe('a phone turned on its side and back', () => {
+  const LANDSCAPE = { width: 844, height: 390 };
+  const turn = async (page, size, mode) => {
+    await page.setViewportSize(size);
+    await expect(page.locator('.story')).toHaveClass(mode ? new RegExp(`pinned ${mode}`) : 'wrap story');
+    await page.evaluate(() => window.go(scrollY));
+  };
+
+  test('is at the same moment of the story', async ({ page }) => {
+    await open(page, PHONE);
+    const { all, end, failed, rerun } = await walk(page);
+    for (const [moment, at] of Object.entries({ end, failed, rerun, top: all[0], bottom: all.at(-1) })) {
+      await go(page, at.y);
+      await turn(page, LANDSCAPE);
+      await turn(page, PHONE, 'stack');
+      const back = await look(page);
+      expect([back.icon, ...back.rows, back.bright], moment).toEqual([at.icon, ...at.rows, at.bright]);
+      expect(Math.abs(back.y - at.y), `${moment}: from ${at.y} to ${back.y}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('is at the text the visitor scrolled to in between', async ({ page }) => {
+    await open(page, PHONE);
+    const { failed } = await walk(page);
+    for (const text of ['Your token', 'GitHub Actions runs', 'A window for the details']) {
+      await go(page, failed.y);
+      await turn(page, LANDSCAPE);
+      await page.locator('.what dl > div', { hasText: text }).evaluate((part) => part.scrollIntoView({ block: 'center' }));
+      await page.evaluate(() => window.go(scrollY));
+      await turn(page, PHONE, 'stack');
+      expect((await look(page)).bright).toBe(text);
+    }
+    await go(page, failed.y);
+    await turn(page, LANDSCAPE);
+    await go(page, 0);
+    await turn(page, PHONE, 'stack');
+    expect((await look(page)).y).toBe(0);
+  });
+});

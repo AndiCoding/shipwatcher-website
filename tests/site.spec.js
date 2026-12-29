@@ -135,7 +135,7 @@ for (const width of [320, 390, 1440]) {
     await open(page);
     await doubleText(page);
     // Text this large turns the scroll story off.
-    await expect(page.locator('.story')).not.toHaveAttribute('data-mode');
+    await expect(page.locator('.story')).toHaveClass('wrap story');
     expect(await sideways(page)).toBe(0);
     expect(await cutOff(page)).toEqual([]);
   });
