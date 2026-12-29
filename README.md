@@ -20,10 +20,10 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 
 ## The app's repository address
 When it changes, replace it here and in:
-- `public/index.html` (the download and GitHub buttons and the "How to open it" link)
+- `public/index.html` (the download and GitHub buttons and the "How to install it" link)
 - `tests/site.spec.js` (the `REPO` constant, which checks every GitHub link on the page and in `404.html`)
 
-The download button points to `releases/latest/download/Shipwatcher.dmg`, so every release needs a file with that name. "How to open it" ends in `#download`, so renaming that heading in the app's README breaks it.
+The download button points to `releases/latest/download/Shipwatcher.dmg`, so every release needs a file with that name. "How to install it" ends in `#download`, so renaming that heading in the app's README breaks it.
 
 ## Publishing
 The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:
