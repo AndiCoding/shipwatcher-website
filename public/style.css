@@ -151,8 +151,8 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .93
 
 /* Forced colors drops backgrounds, so the list's own colors become system colors and the status shapes stay. */
 @media (forced-colors: active) {
-  :root { --page: Canvas; --raise: Canvas; --on: Canvas; --soft: CanvasText; --run: CanvasText; --ok: CanvasText; --bad: CanvasText; }
-  .mark, .dot { forced-color-adjust: none; }
+  /* Only here: the browser leaves system colors alone, so elsewhere these could hide text, as on the button. */
+  .mark, .dot { forced-color-adjust: none; --raise: Canvas; --on: Canvas; --soft: CanvasText; --run: CanvasText; --disc: CanvasText; }
   .dot { box-shadow: 0 0 0 2px Canvas; }
   /* Its gradient is dropped too, and the texts must not show through the list. */
   [data-mode="stack"] .demo { background: Canvas; }

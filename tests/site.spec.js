@@ -435,6 +435,27 @@ test('forced colors keep each status apart and the buttons in shape', async ({ p
   expect(borders).toEqual([true, true]);
 });
 
+for (const colorScheme of ['light', 'dark']) {
+  test(`forced colors (${colorScheme}) keep all text apart from what is behind it`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    for (const url of ['/', '/404.html']) {
+      await page.goto(url);
+      const hidden = await page.evaluate(() => {
+        const behind = (element) => {
+          const color = getComputedStyle(element).backgroundColor;
+          return /^rgba\(.*, 0\)$/.test(color) && element.parentElement ? behind(element.parentElement) : color;
+        };
+        return [...document.querySelectorAll('body *')]
+          .filter((element) => element.checkVisibility() && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+          .filter((element) => getComputedStyle(element).color === behind(element)).map((element) => element.textContent);
+      });
+      expect(hidden, url).toEqual([]);
+    }
+    // The button's edge shows too.
+    expect(await page.locator('.cta').evaluate((cta) => getComputedStyle(cta).borderTopColor !== getComputedStyle(document.body).backgroundColor)).toBe(true);
+  });
+}
+
 test('the headline and text are read before the picture', async ({ page }) => {
   await open(page);
   expect(await page.evaluate(() => Boolean(document.querySelector('h1')
