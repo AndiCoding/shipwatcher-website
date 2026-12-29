@@ -376,6 +376,8 @@ test.describe('the plain, finished page shows', () => {
 for (const [size, other] of [[DESKTOP, { width: 1100, height: 560 }], [PHONE, { width: 375, height: 553 }]]) {
   test(`a new window size keeps the visitor's place, from ${name(size)} to ${name(other)}`, async ({ page }) => {
     await open(page, size);
+    // Chrome's own scroll anchoring could hide that the page's own correction is missing.
+    await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; });
     const { end, red, again } = await walk(page);
     // The first and last position of a state: the same number of px is another state in the other window.
     for (const at of [red[0], red.at(-1), again[0], again.at(-1), end]) {
