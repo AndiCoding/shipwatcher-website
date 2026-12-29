@@ -16,14 +16,14 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 - The page is dark only. Its colors are the variables at the top of `style.css`; color means status, as in the app.
 - The content policy allows no `style` attributes or inline scripts.
 - The run list in the hero is plain HTML in `index.html`, showing the finished state. `demo.js` plays it once (rows with `data-row`) when the list comes into view, and not by itself with reduced motion.
-- There are two buttons in each place: the Mac download, and "See it on GitHub" for Windows, phones and tablets (chosen by `device.js`).
+- There are two buttons, of which one shows: the Mac download, and "See it on GitHub" for Windows, phones and tablets (chosen by `device.js`).
 
 ## The app's repository address
 When it changes, replace it here and in:
-- `public/index.html` (the download and GitHub buttons, the "How to open it" links and the "Open source" line)
+- `public/index.html` (the download and GitHub buttons and the "How to open it" link)
 - `tests/site.spec.js` (the `REPO` constant, which checks every GitHub link on the page and in `404.html`)
 
-The download buttons point to `releases/latest/download/Shipwatcher.dmg`, so every release needs a file with that name. "How to open it" ends in `#download`, so renaming that heading in the app's README breaks it.
+The download button points to `releases/latest/download/Shipwatcher.dmg`, so every release needs a file with that name. "How to open it" ends in `#download`, so renaming that heading in the app's README breaks it.
 
 ## Publishing
 The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:
