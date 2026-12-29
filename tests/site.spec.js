@@ -250,14 +250,14 @@ test('links lead somewhere, and GitHub links lead to the app', async ({ page, re
   expect([...new Set(github)].sort()).toEqual([REPO, OPENING, DMG].sort());
 });
 
-test('says it is an early version, for which Macs, and how to open it', async ({ page }) => {
+test('says it is an early release, for which Macs, and links to the install steps', async ({ page }) => {
   await open(page);
   // All of the text, so a note hidden on this device counts too.
   expect(await page.locator('body').textContent()).not.toMatch(/isn’t out yet|not released yet|can’t be downloaded|Shipwatcher is a Mac app/i);
   const note = page.locator('.note');
-  await expect(note).toHaveCount(1);
-  await expect(note).toContainText('Early version. Needs Apple silicon and macOS 14 or later.');
-  await expect(note.getByRole('link', { name: 'How to open it' })).toHaveAttribute('href', OPENING);
+  // The exact text: why macOS blocks the app is explained in the app's README, not here.
+  await expect(note).toHaveText('Early release. Needs Apple silicon and macOS 14 or later. How to install it');
+  await expect(note.getByRole('link', { name: 'How to install it' })).toHaveAttribute('href', OPENING);
 });
 
 test('an unknown address gets the 404 page, styled', async ({ page }) => {
