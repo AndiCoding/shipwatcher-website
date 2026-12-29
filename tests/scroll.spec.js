@@ -214,6 +214,55 @@ for (const size of [DESKTOP, { width: 1920, height: 1200 }, { width: 1024, heigh
   });
 }
 
+for (const size of [DESKTOP, { width: 1024, height: 700 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+  test(`the first screen does not cut the next heading at ${name(size)}`, async ({ page }) => {
+    await open(page, size);
+    const heading = await page.locator('h2').boundingBox();
+    expect(heading.y + heading.height <= size.height || heading.y >= size.height, `heading from ${heading.y}, ${heading.height} high`).toBe(true);
+  });
+}
+
+test('the list is centered on a tablet', async ({ page }) => {
+  await open(page, { width: 820, height: 1180 });
+  const picture = await page.locator('.screen').boundingBox();
+  expect(picture.width).toBe(400);
+  expect(Math.abs(picture.x + picture.width / 2 - 410)).toBeLessThanOrEqual(1);
+});
+
+for (const size of [DESKTOP, PHONE]) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`forced colors (${colorScheme}) keep every status apart by shape at ${name(size)}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      await open(page, size);
+      const { end, failed, rerun } = await walk(page);
+      // How the first row's mark and the icon's are drawn, without naming colors.
+      const shapes = () => page.evaluate(() => ['.list li .mark', '.icon .dot'].map((selector) => {
+        const mark = document.querySelector(selector);
+        const style = getComputedStyle(mark);
+        const paper = getComputedStyle(document.body).backgroundColor;
+        const seen = (color) => color !== paper && !/^rgba\(.*, 0\)$/.test(color);
+        const sign = [...mark.querySelectorAll('svg')].find((svg) => getComputedStyle(svg).display !== 'none');
+        return [seen(style.backgroundColor) ? 'disc' : `${style.borderTopStyle} ring`,
+          seen(style.borderTopColor) && !seen(style.borderLeftColor) ? 'open' : 'closed',
+          sign && getComputedStyle(sign).stroke !== style.backgroundColor ? sign.getAttribute('class') : 'no sign'].join(', ');
+      }));
+      const found = [];
+      for (const y of [0, rerun.y, failed.y, end.y]) {
+        await go(page, y);
+        await settled(page);
+        found.push(await shapes());
+      }
+      expect(found.map(([mark]) => mark)).toEqual(['dashed ring, closed, no sign', 'solid ring, open, no sign', 'disc, closed, cross', 'disc, closed, tick']);
+      expect(found.map(([, dot]) => dot)).toEqual(['disc, closed, tick', 'solid ring, open, no sign', 'disc, closed, cross', 'disc, closed, tick']);
+      // The strip behind a phone's list has the page's color, so no text shows through it.
+      if (size === PHONE) {
+        const [strip, paper] = await page.evaluate(() => [getComputedStyle(document.querySelector('.demo')).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+        expect(strip).toBe(paper);
+      }
+    });
+  }
+}
+
 test('scrolling is the browser\'s own', async ({ page }) => {
   expect(fs.readFileSync(path.join(PUBLIC, 'scroll.js'), 'utf8')).not.toMatch(/wheel|touch(start|move)|preventDefault/);
   expect(fs.readFileSync(path.join(PUBLIC, 'style.css'), 'utf8')).not.toMatch(/scroll-snap|scroll-behavior|overscroll/);

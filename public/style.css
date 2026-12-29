@@ -129,13 +129,15 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .93
 [data-mode="side"] dd { font-size: 1.25rem; line-height: 1.5; }
 [data-mode="side"] .what dl div { gap: 8px; padding: 20px 0; }
 [data-mode="side"] .demo { grid-area: 1 / 2 / 3; align-self: start; margin-top: var(--start); }
-[data-mode="side"] .what { grid-column: 1; margin-top: clamp(112px, 16vh, 200px); }
+/* The first screen shows the next heading whole or not at all. */
+[data-mode="side"] .what { grid-column: 1; margin-top: clamp(64px, 40vh - 216px, 200px); }
 
 [data-mode="stack"] { display: flow-root; }
 /* A text that has had its turn fades out before it passes behind the list. */
 [data-mode="stack"] [data-past] { opacity: 0; }
 [data-mode="stack"] .demo { z-index: 1; margin-top: 44px; padding: 12px 0 28px; background: linear-gradient(var(--page) calc(100% - 28px), #0000); }
 [data-mode="stack"] .what { margin-top: 36px; }
+[data-mode="stack"] .screen { margin-inline: auto; }
 [data-mode="stack"] .bar { min-height: 34px; }
 [data-mode="stack"] .list { margin-top: 6px; }
 [data-mode="stack"] li { column-gap: 10px; padding: 5px 14px; }
@@ -152,4 +154,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .93
   :root { --page: Canvas; --raise: Canvas; --on: Canvas; --soft: CanvasText; --run: CanvasText; --ok: CanvasText; --bad: CanvasText; }
   .mark, .dot { forced-color-adjust: none; }
   .dot { box-shadow: 0 0 0 2px Canvas; }
+  /* Its gradient is dropped too, and the texts must not show through the list. */
+  [data-mode="stack"] .demo { background: Canvas; }
 }
