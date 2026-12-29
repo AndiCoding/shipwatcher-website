@@ -201,10 +201,11 @@
     if (sizes !== seen) layout();
     seen = sizes;
   }
-  check();
+  // A browser that lacks one of these two stops here and keeps the finished page, so nothing may lay out before them.
   var watcher = new ResizeObserver(check);
-  watcher.observe(probe);
-  watcher.observe(intro); // the font arrived
   reduced.addEventListener('change', layout);
   addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(follow); }, { passive: true });
+  watcher.observe(probe);
+  watcher.observe(intro); // the font arrived
+  check();
 })();

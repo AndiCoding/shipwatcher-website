@@ -333,6 +333,18 @@ test.describe('the plain, finished page shows', () => {
       await page.reload();
       await expectPlain(page);
     });
+
+    test(`in a browser without ResizeObserver at ${name(size)}`, async ({ page }) => {
+      await page.addInitScript(() => { delete window.ResizeObserver; });
+      await open(page, size);
+      await expectPlain(page);
+    });
+
+    test(`in a browser that cannot listen to media queries at ${name(size)}`, async ({ page }) => {
+      await page.addInitScript(() => { MediaQueryList.prototype.addEventListener = undefined; });
+      await open(page, size);
+      await expectPlain(page);
+    });
   }
 
   for (const size of [{ width: 1440, height: 420 }, { width: 320, height: 640 }]) {
