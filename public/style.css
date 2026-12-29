@@ -107,6 +107,8 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 32px; font-size: .93
    with "side" for the list beside the texts or "stack" for the list above them.
    --row, --start, --lift, --pin, --level, --gap, --hold, --tail and --after are lengths it has measured. */
 .probe { position: fixed; top: 0; width: calc(100vw + 1em); height: 100vh; height: 100svh; visibility: hidden; }
+/* scroll.js keeps the visitor's place itself; the browser's own corrections would come on top. */
+:root:has(.pinned) { overflow-anchor: none; }
 .pinned .demo { position: sticky; top: var(--pin); }
 .pinned .what { margin-bottom: var(--tail); padding-top: 0; }
 .pinned .what::before { display: none; }

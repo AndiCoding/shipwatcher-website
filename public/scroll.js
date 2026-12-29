@@ -167,6 +167,9 @@
   }
 
   function layout() {
+    var from = scrollY;
+    var first = !size;
+    var sameWindow = stops && room() === size; // only the text's height changed, as when the heading font arrives
     if (stops) place = { now, past: y - (now && stops[4]) };
     story.className = PLAIN;
     stops = arrange();
@@ -181,9 +184,11 @@
       levels = [];
       return draw();
     }
+    // The browser puts a page that is opened again where it was: neither the first layout nor a late font may move it.
     // After a resize or a rotation, stay at the same moment of the story, or at the text read since.
-    var to = y;
-    if (reading !== null) to = levels[reading] || y;
+    var to = first ? scrollY : y;
+    if (sameWindow) to = from;
+    else if (reading !== null) to = levels[reading] || y;
     else if (place) to = place.now % END ? convert(place.now, TIMES, stops) : place.past + (place.now && stops[4]);
     reading = null;
     if (to !== scrollY) scrollTo(0, to);

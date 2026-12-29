@@ -17,7 +17,7 @@ function tools() {
   window.violations = [];
   document.addEventListener('securitypolicyviolation', (event) => window.violations.push(`${event.violatedDirective} ${event.blockedURI}`));
   // Two pictures later the page has heard about the scrolling and has drawn its answer.
-  const drawn = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+  window.drawn = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
   window.look = () => {
     const demo = document.querySelector('.demo');
     const list = demo.getBoundingClientRect();
@@ -43,7 +43,7 @@ function tools() {
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   };
-  window.go = async (y) => { scrollTo(0, y); await drawn(); return window.look(); };
+  window.go = async (y) => { scrollTo(0, y); await window.drawn(); return window.look(); };
   window.walk = async (step) => {
     const seen = [];
     const last = document.documentElement.scrollHeight - innerHeight;
@@ -395,6 +395,38 @@ for (const [size, other] of [[DESKTOP, { width: 1100, height: 560 }], [PHONE, { 
     await go(page, failed.y);
     await page.reload();
     await expect.poll(() => look(page)).toEqual(failed);
+  });
+}
+
+for (const size of [{ width: 1024, height: 700 }, PHONE]) {
+  test(`a heading font that comes late does not move a page opened again at ${name(size)}`, async ({ page }) => {
+    await open(page, size);
+    const { failed } = await walk(page);
+    await go(page, failed.y);
+    const intro = () => page.evaluate(() => document.querySelector('.intro')?.offsetHeight);
+    const height = await intro();
+
+    // Until the font comes, a much wider one: the headline then takes more lines on every system.
+    await page.route('**/style.css', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('"Arial Narrow", sans-serif', 'monospace') });
+    });
+    let release;
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((resolve) => { release = resolve; });
+      await route.continue();
+    });
+    for (const time of ['first', 'second']) {
+      release = null;
+      await page.reload({ waitUntil: 'commit' });
+      await expect.poll(intro, `${time}: the fallback is taller`).toBeGreaterThan(height + 40);
+      await expect.poll(() => page.evaluate(() => scrollY), `${time}: the browser has put the page back`).toBe(failed.y);
+      await expect.poll(() => Boolean(release)).toBe(true);
+      release();
+      await expect.poll(intro, `${time}: the font has come`).toBe(height);
+      await page.evaluate(() => window.drawn());
+      expect(await look(page), time).toEqual(failed);
+    }
   });
 }
 
