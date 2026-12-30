@@ -621,6 +621,26 @@ test('the price table breaks no word at 320px, and its row titles have the full 
   expect(narrow).toEqual([]);
 });
 
+test('only a main as wide as the window clips, so outlines and glows are whole', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const clipping = [];
+  for (const url of PAGES) {
+    await page.goto(url);
+    const main = await page.locator('main').evaluate((element) => ({
+      clips: getComputedStyle(element).overflowX !== 'visible',
+      full: element.offsetWidth === document.documentElement.clientWidth,
+    }));
+    if (main.clips) clipping.push([url, main.full]);
+  }
+  expect(clipping).toEqual([['/', true]]);
+});
+
+test('the status legend has no row color, also for failed', async ({ page }) => {
+  await open(page);
+  const colors = await page.locator('.legend li').evaluateAll((all) => all.map((li) => [li.dataset.s, getComputedStyle(li).backgroundColor]));
+  expect(colors).toEqual(['queued', 'run', 'ok', 'bad'].map((state) => [state, 'rgba(0, 0, 0, 0)']));
+});
+
 for (const colorScheme of ['light', 'dark']) {
   test(`forced colors (${colorScheme}) keep all text apart from what is behind it`, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active', colorScheme });
