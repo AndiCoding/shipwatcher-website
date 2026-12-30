@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help &amp; support · Shipwatcher</title>
+<meta name="description" content="Recover a lost Shipwatcher licence key, move to a new Mac, download a VAT receipt, request a refund, or contact support.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shipwatcher.app/help/">
+<meta property="og:title" content="Help &amp; support · Shipwatcher">
+<meta property="og:description" content="Recover a lost Shipwatcher licence key, move to a new Mac, download a VAT receipt, request a refund, or contact support.">
+<meta property="og:image" content="https://shipwatcher.app/images/share.png">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://shipwatcher.app/help/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<svg class="symbols" aria-hidden="true">
+<symbol id="icon-crane" viewBox="0 0 18 18"><path d="M4 16V2.8h12M4 6.6l3.6-3.8M1.8 16h4.4M12.2 2.8v3.6"/><rect x="8" y="6.6" width="8.6" height="5.2" rx=".8" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="wrap site-head">
+  <a class="brand" href="/"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</a>
+  <nav class="top-nav" aria-label="Primary">
+    <ul>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/buy/">Buy</a></li>
+      <li><a href="/help/" aria-current="page">Help</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="page-head">
+    <span class="eyebrow">02 / Support</span>
+    <h1>Help &amp; support</h1>
+    <p class="lead">Self-service steps for licence keys, moving to a new Mac, receipts, refunds, and setup — plus direct email support.</p>
+  </section>
+
+  <div class="docs-grid">
+    <nav class="docs-rail" aria-label="On this page">
+      <ol>
+        <li><a href="#lost-key"><span>01</span>Lost key</a></li>
+        <li><a href="#move-device"><span>02</span>New Mac</a></li>
+        <li><a href="#receipt"><span>03</span>Receipts &amp; VAT</a></li>
+        <li><a href="#refund"><span>04</span>Refunds</a></li>
+        <li><a href="#install"><span>05</span>Install</a></li>
+        <li><a href="#troubleshooting"><span>06</span>Permissions</a></li>
+        <li><a href="#contact"><span>07</span>Contact</a></li>
+      </ol>
+    </nav>
+
+    <div class="docs-body">
+      <section class="prose-section" id="lost-key">
+        <h2>Lost your licence key?</h2>
+        <p>Open the <a role="link" aria-disabled="true">Polar customer portal</a> and enter the email address you used at checkout. Polar sends a one-time sign-in link (no password needed) where you can view and copy your Shipwatcher licence key.</p>
+        <p>If you no longer have access to that email address, write to <a href="mailto:support@shipwatcher.app">support@shipwatcher.app</a> with your order date or receipt details.</p>
+      </section>
+
+      <section class="prose-section" id="move-device">
+        <h2>Moving to a new Mac or freeing a device</h2>
+        <p>Every licence can be moved between computers whenever you need to:</p>
+        <ul class="tier-list">
+          <li><strong>Still have the old Mac:</strong> open Shipwatcher → <kbd>Settings</kbd> → <kbd>License</kbd> and click <strong>Remove license from this Mac</strong>. That frees the slot at Polar immediately.</li>
+          <li><strong>Old Mac wiped, sold, or lost:</strong> sign in to the <a role="link" aria-disabled="true">Polar customer portal</a>, open your Shipwatcher licence, and deactivate the old device from the active list.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section" id="receipt">
+        <h2>Receipts &amp; company VAT invoices</h2>
+        <p>Polar is our Merchant of Record and handles all receipts, local taxes, and invoices. Open the <a role="link" aria-disabled="true">Polar customer portal</a> and go to <strong>Orders</strong> to download a PDF receipt or invoice.</p>
+        <p>Need a company name, billing address, or VAT/tax ID for expense reimbursement? Add it during checkout or edit your billing details afterward in the Polar portal and re-download the PDF.</p>
+      </section>
+
+      <section class="prose-section" id="refund">
+        <h2>Requesting a refund</h2>
+        <p>We offer a <strong>14-day refund policy</strong>. Email <a href="mailto:support@shipwatcher.app">support@shipwatcher.app</a> with the email address or order ID from your receipt within 14 days of purchase.</p>
+        <p>Refunds are issued through Polar back to your original payment method (typically 5–10 business days), include proportional VAT/sales tax, and deactivate the associated licence key. See the full <a href="/terms/#refunds">refund policy</a>.</p>
+      </section>
+
+      <section class="prose-section" id="install">
+        <h2>Installing Shipwatcher on macOS</h2>
+        <p>Shipwatcher requires a Mac with <strong>Apple silicon</strong> (M1 or newer) and <strong>macOS 14 (Sonoma) or later</strong>.</p>
+        <ul class="tier-list">
+          <li>Open the downloaded <code>Shipwatcher.dmg</code> and drag <strong>Shipwatcher</strong> into your <strong>Applications</strong> folder.</li>
+          <li>Follow the short guided tour on first launch to connect GitHub.</li>
+        </ul>
+        <div class="well">
+          <strong>Early release Gatekeeper note:</strong> until Apple Developer ID signing and notarization are in place, macOS may block the first launch. Open <kbd>System Settings</kbd> → <kbd>Privacy &amp; Security</kbd>, scroll to Security, and choose <strong>Open Anyway</strong>.
+        </div>
+      </section>
+
+      <section class="prose-section" id="troubleshooting">
+        <h2>GitHub permissions, Keychain &amp; offline use</h2>
+        <ul class="tier-list">
+          <li><strong>Read-only GitHub scopes:</strong> Shipwatcher only needs read access to <code>Actions</code> and <code>Deployments</code> (plus GitHub’s default <code>Metadata</code>). It never asks for write access or repository source code.</li>
+          <li><strong>Organization SAML SSO:</strong> if you use a personal access token with an organization that enforces SAML SSO, authorize the token for that organization in GitHub’s token settings so its runs appear.</li>
+          <li><strong>Keychain storage:</strong> GitHub tokens and your licence key stay in macOS Keychain. While early builds are unsigned, macOS may ask you to re-allow Keychain access after updating to a new version.</li>
+          <li><strong>30-day offline grace:</strong> an activated licence re-checks with Polar about once a day when online. If you are offline or Polar is unreachable, Shipwatcher keeps working for up to 30 days and re-validates automatically once back online.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section" id="contact">
+        <h2>Contact support</h2>
+        <p>Still stuck? Email <a href="mailto:support@shipwatcher.app">support@shipwatcher.app</a>. Shipwatcher is built and supported by one developer, and I aim to reply within 1–2 business days.</p>
+        <div class="well">Include your <strong>macOS version</strong>, <strong>Shipwatcher version</strong>, and (for billing or key questions) your <strong>checkout email address</strong>. Never email your GitHub token.</div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="/"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</a>
+        <span>Native GitHub Actions monitor for macOS</span>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="foot-links">
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/buy/">Buy</a></li>
+          <li><a href="/help/">Help</a></li>
+          <li><a href="/terms/">Terms</a></li>
+          <li><a href="/terms/#privacy">Privacy</a></li>
+          <li><a href="/terms/#refunds">Refunds</a></li>
+          <li><a role="link" aria-disabled="true">Manage licence</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <p>Built by AndiCoding · Not affiliated with GitHub, Inc. or Apple Inc.</p>
+      <p>This site uses no cookies and no tracking.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

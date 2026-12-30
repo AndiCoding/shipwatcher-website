@@ -29,6 +29,7 @@ function tools() {
       mode: ['side', 'stack'].find((mode) => document.querySelector('.story.pinned')?.classList.contains(mode)) || 'plain',
       rows: rows.map((li) => li.dataset.s),
       icon: demo.querySelector('.icon').dataset.s,
+      glow: demo.dataset.glow,
       words: demo.textContent.replace(/\s+/g, ' '),
       turn: demo.style.getPropertyValue('--turn'),
       heights: rows.map((li) => li.offsetHeight).join(),
@@ -47,7 +48,10 @@ function tools() {
   window.walk = async (step) => {
     const seen = [];
     const last = document.documentElement.scrollHeight - innerHeight;
-    for (let y = 0; y <= last; y += step) seen.push(await window.go(y));
+    const story = document.querySelector('.story');
+    const storyEnd = story ? Math.min(last, Math.ceil(story.getBoundingClientRect().bottom + scrollY)) : last;
+    for (let y = 0; y <= storyEnd; y += step) seen.push(await window.go(y));
+    if (seen.at(-1)?.y < last) seen.push(await window.go(last));
     return seen;
   };
 }
@@ -145,6 +149,49 @@ for (const size of [DESKTOP, PHONE]) {
       }
     });
 
+    test('the glow and every row show their own state, and only that', async ({ page }) => {
+      await open(page, size);
+      const { all, end, failed, rerun } = await walk(page);
+      expect(all.filter((at) => at.glow !== at.icon).map((at) => at.y)).toEqual([]);
+      const [blank, dark, soft, blue] = ['rgba(0, 0, 0, 0)', 'rgb(23, 25, 30)', 'rgb(163, 168, 179)', 'rgb(56, 217, 255)'];
+      // Of each state: the ring, the disc, the color of the time, and the sign.
+      const looks = {
+        queued: [soft, dark, soft, ''], run: [blue, dark, blue, ''],
+        ok: [blank, 'rgb(61, 255, 158)', soft, 'tick'], bad: [blank, 'rgb(255, 92, 108)', soft, 'cross'],
+      };
+      for (const at of [all[0], failed, rerun, end]) {
+        await go(page, at.y);
+        await settled(page);
+        const [glow, rows] = await page.evaluate(() => [
+          [...document.querySelectorAll('.halo')].filter((halo) => getComputedStyle(halo).opacity !== '0').map((halo) => halo.className),
+          [...document.querySelectorAll('.list li')].map((li) => {
+            const mark = li.querySelector('.mark');
+            const { borderRightColor, backgroundColor } = getComputedStyle(mark);
+            const signs = [...mark.querySelectorAll('svg')].filter((svg) => getComputedStyle(svg).display !== 'none').map((svg) => svg.getAttribute('class'));
+            return [borderRightColor, backgroundColor, getComputedStyle(li.querySelector('.age')).color, signs.join()];
+          }),
+        ]);
+        expect(glow, `at ${at.y}`).toEqual([`halo halo-${at.icon}`]);
+        expect(rows, `at ${at.y}`).toEqual(at.rows.map((state) => looks[state]));
+      }
+    });
+
+    test('with reduced motion nothing fades and the glow stays the same while scrolling', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, size);
+      const seen = await page.evaluate(async () => {
+        const looks = [];
+        for (let y = 0; y <= 3000; y += 250) {
+          const { icon, glow } = await window.go(y);
+          looks.push([icon, glow, document.getAnimations().length].join());
+        }
+        return [...new Set(looks)];
+      });
+      expect(seen).toEqual(['ok,ok,0']);
+      const fading = await page.evaluate(() => [...document.querySelectorAll('*')].filter((element) => getComputedStyle(element).transitionDuration !== '0s').length);
+      expect(fading).toBe(0);
+    });
+
     test('passes axe in every state', async ({ page }) => {
       await open(page, size);
       const { end, failed, rerun } = await walk(page);
@@ -158,22 +205,16 @@ for (const size of [DESKTOP, PHONE]) {
 
     test('every link can be seen when it has the keyboard, also coming back from the end', async ({ page }) => {
       await open(page, size);
-      // The page has no links until the download is back, so two are put where its links were.
-      await page.evaluate(async () => {
-        for (const place of ['.soon', '.note']) {
-          document.querySelector(place).append(' ', Object.assign(document.createElement('a'), { href: '/', textContent: 'link' }));
-        }
-        await window.drawn();
-      });
       const { end } = await walk(page);
-      const count = await page.locator('a:visible').count();
-      expect(count).toBe(2);
+      const count = await page.locator('a[href]:visible, summary:visible').count();
+      expect(count).toBe(20);
       const uncovered = () => page.evaluate(async () => {
         await window.go(scrollY);
         const link = document.activeElement;
-        const box = link.getBoundingClientRect();
+        const box = link.getClientRects()[0] || link.getBoundingClientRect();
         const inside = box.top >= 0 && box.bottom <= innerHeight;
-        return link.tagName === 'A' && inside && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === link
+        return ['A', 'SUMMARY'].includes(link.tagName) && inside
+          && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a, summary') === link
           && getComputedStyle(link).outlineStyle === 'solid';
       });
       for (const [from, key] of [[0, 'Tab'], [end.y, 'Shift+Tab']]) {
@@ -184,15 +225,25 @@ for (const size of [DESKTOP, PHONE]) {
           expect(await uncovered(), `${key} ${i + 1}`).toBe(true);
           if (key === 'Tab') await go(page, end.y);
         }
-        // Puts the keyboard's place after the last link.
-        await page.evaluate(() => { const footer = document.querySelector('footer'); footer.tabIndex = -1; footer.focus(); });
+        // Puts the keyboard's place after the last link in the footer.
+        await page.evaluate(() => {
+          let sentinel = document.getElementById('tab-sentinel');
+          if (!sentinel) {
+            sentinel = document.createElement('span');
+            sentinel.id = 'tab-sentinel';
+            sentinel.tabIndex = -1;
+            document.body.append(sentinel);
+          }
+          sentinel.focus();
+        });
       }
+      await page.evaluate(() => { document.getElementById('tab-sentinel')?.remove(); });
     });
 
-    test('the line about the download is on the first screen, and the picture says what happens in it', async ({ page }) => {
+    test('the button is on the first screen, and the picture says what happens in it', async ({ page }) => {
       await open(page, size);
-      const line = await page.locator('.soon').boundingBox();
-      expect(line.y + line.height).toBeLessThanOrEqual(size.height);
+      const button = await page.locator('.intro a.cta:visible').boundingBox();
+      expect(button.y + button.height).toBeLessThanOrEqual(size.height);
       await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(/^Shipwatcher in the Mac menu bar: a list of runs\. As you scroll/);
     });
   });
@@ -226,7 +277,7 @@ for (const size of [DESKTOP, { width: 1024, height: 700 }, { width: 1280, height
   { width: 1280, height: 645 }, { width: 1280, height: 665 }, { width: 1280, height: 688 }, { width: 1280, height: 689 }]) {
   test(`the first screen does not cut the next heading at ${name(size)}`, async ({ page }) => {
     await open(page, size);
-    const heading = await page.locator('h2').boundingBox();
+    const heading = await page.locator('.what h2').boundingBox();
     expect(heading.y + heading.height <= size.height || heading.y >= size.height, `heading from ${heading.y}, ${heading.height} high`).toBe(true);
   });
 }

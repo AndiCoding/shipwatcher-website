@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- Panic switch: change data-sales="open" to data-sales="paused" to pause new sales without updating the app. -->
+<html lang="en" data-sales="open">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy Shipwatcher · Pay once, no subscription</title>
+<meta name="description" content="Buy a one-time Shipwatcher licence for 1 device ($5 launch price) or 5 devices ($10 launch price). Checkout and VAT handled by Polar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shipwatcher.app/buy/">
+<meta property="og:title" content="Buy Shipwatcher · Pay once, no subscription">
+<meta property="og:description" content="Buy a one-time Shipwatcher licence for 1 device ($5 launch price) or 5 devices ($10 launch price). Checkout and VAT handled by Polar.">
+<meta property="og:image" content="https://shipwatcher.app/images/share.png">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://shipwatcher.app/buy/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<svg class="symbols" aria-hidden="true">
+<symbol id="icon-crane" viewBox="0 0 18 18"><path d="M4 16V2.8h12M4 6.6l3.6-3.8M1.8 16h4.4M12.2 2.8v3.6"/><rect x="8" y="6.6" width="8.6" height="5.2" rx=".8" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="wrap site-head">
+  <a class="brand" href="/"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</a>
+  <nav class="top-nav" aria-label="Primary">
+    <ul>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/buy/" aria-current="page">Buy</a></li>
+      <li><a href="/help/">Help</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="page-head">
+    <span class="eyebrow">01 / Licence</span>
+    <h1>Buy Shipwatcher</h1>
+    <p class="lead">Pay once, no subscription. Both options unlock every feature — the only difference is how many active devices can use the key at once.</p>
+  </section>
+
+  <!-- Shown only when <html data-sales="paused"> is set. -->
+  <section class="paused-banner" aria-live="polite">
+    <h2>Sales are temporarily paused</h2>
+    <p>New licence purchases are paused for the moment. Existing licence keys and the Free tier keep working as normal. Need help with an existing key or want to know when sales reopen? Visit <a href="/help/">Help</a> or email <a href="mailto:support@shipwatcher.app">support@shipwatcher.app</a>.</p>
+  </section>
+
+  <div class="buy-split">
+    <section class="tier-full buy-live" aria-label="Licence options">
+      <div class="tier-head">
+        <span class="tier-label tier-label-ok">One-time purchase · Launch price</span>
+        <span class="tier-label">Checkout via Polar</span>
+      </div>
+
+      <div class="buy-options">
+        <div class="buy-option">
+          <div class="buy-option-top">
+            <h2>Single · 1 device</h2>
+            <span class="price-num">$5</span>
+          </div>
+          <p>Launch price. Regular price will be $19 after launch. Best for one personal Mac.</p>
+          <!-- Off until the release: needs the live Polar checkout link for the 1-device product. -->
+          <a class="cta-soft" role="link" aria-disabled="true">Buy 1-device licence — $5</a>
+        </div>
+
+        <div class="buy-option buy-option-hi">
+          <div class="buy-option-top">
+            <h2>Multi · 5 devices</h2>
+            <span class="price-num">$10</span>
+          </div>
+          <p>Launch price. Regular price will be $29 after launch. Best for work + personal Macs, or up to 5 machines.</p>
+          <!-- Off until the release: needs the live Polar checkout link for the 5-device product. -->
+          <a class="cta" role="link" aria-disabled="true">Buy 5-device licence — $10</a>
+        </div>
+      </div>
+
+      <ul class="tier-list">
+        <li>Several accounts, unlimited repositories, faster checks, and full history with search</li>
+        <li>GitLab, self-hosted servers, job logs, environments, releases, and PR view when released</li>
+        <li>Instant licence key by email + company VAT invoice via Polar</li>
+      </ul>
+
+      <p class="trust-strip">Prices are in USD, plus local VAT/sales tax where applicable, calculated at checkout by <strong>Polar</strong> (Merchant of Record). Shipwatcher never sees your card details.</p>
+    </section>
+
+    <section class="ledger" aria-label="How licensing works">
+      <div class="ledger-row">
+        <span class="ledger-idx">01</span>
+        <h3>Instant activation</h3>
+        <p>Polar emails your key right after checkout. Paste it in <strong>Settings → License</strong> — Shipwatcher unlocks immediately without a restart.</p>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">02</span>
+        <h3>14-day refund policy</h3>
+        <p>Not right for your workflow? Email <a href="mailto:support@shipwatcher.app">support@shipwatcher.app</a> within 14 days for a full refund through Polar.</p>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">03</span>
+        <h3>30-day offline grace</h3>
+        <p>Re-checked about once a day when online; keeps working offline for up to 30 days so flights and spotty Wi-Fi never lock you out.</p>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">04</span>
+        <h3>Move Macs anytime</h3>
+        <p>Remove your licence in Settings or deactivate an old computer in the <a role="link" aria-disabled="true">Polar customer portal</a> to free a slot immediately.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="prose-section" id="trial">
+    <h2>Want to try it first?</h2>
+    <p>Every download starts with a <strong>14-day full-feature trial</strong> — no account and no card required. After 14 days, Shipwatcher switches to the Free tier (1 GitHub.com account, up to 5 repos, 1-minute checks, latest runs) unless you enter a key.</p>
+    <p>Requires Apple silicon and macOS 14 or later. Early release builds are not signed with an Apple Developer ID yet; see <a href="/help/#install">how to install it</a> for the first-open steps. The public trial download link will be posted here once the public download repository goes live.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="/"><svg class="crane" aria-hidden="true"><use href="#icon-crane"/></svg>Shipwatcher</a>
+        <span>Native GitHub Actions monitor for macOS</span>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="foot-links">
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/buy/">Buy</a></li>
+          <li><a href="/help/">Help</a></li>
+          <li><a href="/terms/">Terms</a></li>
+          <li><a href="/terms/#privacy">Privacy</a></li>
+          <li><a href="/terms/#refunds">Refunds</a></li>
+          <li><a role="link" aria-disabled="true">Manage licence</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <p>Built by AndiCoding · Not affiliated with GitHub, Inc. or Apple Inc.</p>
+      <p>This site uses no cookies and no tracking.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
