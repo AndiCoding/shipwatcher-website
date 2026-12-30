@@ -159,13 +159,14 @@ for (const size of [DESKTOP, PHONE]) {
     test('every link can be seen when it has the keyboard, also coming back from the end', async ({ page }) => {
       await open(page, size);
       const { end } = await walk(page);
-      const count = await page.locator('a:visible').count();
+      const count = await page.locator('a:visible, summary:visible').count();
       const uncovered = () => page.evaluate(async () => {
         await window.go(scrollY);
         const link = document.activeElement;
-        const box = link.getBoundingClientRect();
+        const box = link.getClientRects()[0] || link.getBoundingClientRect();
         const inside = box.top >= 0 && box.bottom <= innerHeight;
-        return link.tagName === 'A' && inside && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === link
+        return ['A', 'SUMMARY'].includes(link.tagName) && inside
+          && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a, summary') === link
           && getComputedStyle(link).outlineStyle === 'solid';
       });
       for (const [from, key] of [[0, 'Tab'], [end.y, 'Shift+Tab']]) {
@@ -176,14 +177,24 @@ for (const size of [DESKTOP, PHONE]) {
           expect(await uncovered(), `${key} ${i + 1}`).toBe(true);
           if (key === 'Tab') await go(page, end.y);
         }
-        // Puts the keyboard's place after the last link.
-        await page.evaluate(() => { const footer = document.querySelector('footer'); footer.tabIndex = -1; footer.focus(); });
+        // Puts the keyboard's place after the last link in the footer.
+        await page.evaluate(() => {
+          let sentinel = document.getElementById('tab-sentinel');
+          if (!sentinel) {
+            sentinel = document.createElement('span');
+            sentinel.id = 'tab-sentinel';
+            sentinel.tabIndex = -1;
+            document.body.append(sentinel);
+          }
+          sentinel.focus();
+        });
       }
+      await page.evaluate(() => { document.getElementById('tab-sentinel')?.remove(); });
     });
 
     test('the button is on the first screen, and the picture says what happens in it', async ({ page }) => {
       await open(page, size);
-      const button = await page.locator('a.cta:visible').boundingBox();
+      const button = await page.locator('.intro a.cta:visible').boundingBox();
       expect(button.y + button.height).toBeLessThanOrEqual(size.height);
       await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(/^Shipwatcher in the Mac menu bar: a list of runs\. As you scroll/);
     });
@@ -218,7 +229,7 @@ for (const size of [DESKTOP, { width: 1024, height: 700 }, { width: 1280, height
   { width: 1280, height: 645 }, { width: 1280, height: 665 }, { width: 1280, height: 688 }, { width: 1280, height: 689 }]) {
   test(`the first screen does not cut the next heading at ${name(size)}`, async ({ page }) => {
     await open(page, size);
-    const heading = await page.locator('h2').boundingBox();
+    const heading = await page.locator('.what h2').boundingBox();
     expect(heading.y + heading.height <= size.height || heading.y >= size.height, `heading from ${heading.y}, ${heading.height} high`).toBe(true);
   });
 }

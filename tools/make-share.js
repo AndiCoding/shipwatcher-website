@@ -15,7 +15,8 @@ const server = spawn(process.execPath, [path.join(__dirname, '..', 'tests', 'ser
   // The content policy blocks added style sheets, so the layout is set on the elements.
   await page.evaluate(async () => {
     const set = (selector, styles) => { for (const element of document.querySelectorAll(selector)) Object.assign(element.style, styles); };
-    set('.lead, .cta, .note, .what, .later, footer', { display: 'none' });
+    set('.lead, .actions, .cta, .note, .what, .band, .later, .top-nav, footer', { display: 'none' });
+    set('.site-head', { borderBottom: 'none', padding: '0' });
     set('.brand', { fontSize: '34px', gap: '16px', padding: '44px 0 0' });
     set('.brand .crane', { width: '46px', height: '46px' });
     set('.story', { padding: '12px 0 0', gap: '40px', gridTemplateColumns: 'minmax(0, 1fr) 440px' });

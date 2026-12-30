@@ -14,9 +14,14 @@ http.createServer((request, response) => {
   let url;
   try { url = decodeURIComponent(new URL(request.url, 'http://localhost').pathname); } catch { url = '/404.html'; }
   let file = path.join(root, url.endsWith('/') ? `${url}index.html` : url);
+  let stat = fs.statSync(file, { throwIfNoEntry: false });
+  if (stat?.isDirectory()) {
+    file = path.join(file, 'index.html');
+    stat = fs.statSync(file, { throwIfNoEntry: false });
+  }
   let status = 200;
   // Azure never serves its own settings file.
-  if (!file.startsWith(root + path.sep) || url === '/staticwebapp.config.json' || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+  if (!file.startsWith(root + path.sep) || url === '/staticwebapp.config.json' || !stat?.isFile()) {
     status = 404;
     file = path.join(root, config.responseOverrides['404'].rewrite);
   }
