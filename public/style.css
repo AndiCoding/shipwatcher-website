@@ -30,9 +30,13 @@ main { overflow-x: clip; }
 .lead { margin: 24px 0 30px; font-size: 1.25rem; line-height: 1.5; max-width: 27em; }
 .cta { display: inline-block; padding: 13px 24px; border: 2px solid #0000; border-radius: 7px; font-weight: 650; text-decoration: none; color: var(--on); background: var(--action); }
 .cta:hover { background: color-mix(in srgb, var(--action), #fff 35%); }
-.note { margin-top: 16px; max-width: 31em; font-size: .9375rem; color: var(--soft); }
+/* .soon stands where the download button was, and is as high, on one line or two; the note keeps the two lines
+   it had with the install link. The margins of .side .what count on the intro's height. */
+.soon { display: flex; align-items: center; min-height: calc(1.55em + 30px); font-weight: 650; }
+.note { min-height: 3.1em; margin-top: 16px; max-width: 31em; font-size: .9375rem; color: var(--soft); }
 .note a { color: var(--ink); white-space: nowrap; }
-/* device.js says where the page is open. Without it, the Mac download shows. */
+/* device.js says where the page is open. Without it, the Mac download shows.
+   No page has these buttons now; the rules wait for the download to come back with the next version. */
 .away, [data-device="phone"] .get-mac, [data-device="windows"] .get-mac { display: none; }
 [data-device="phone"] .away, [data-device="windows"] .away { display: inline-block; }
 

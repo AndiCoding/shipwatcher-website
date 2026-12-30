@@ -158,8 +158,16 @@ for (const size of [DESKTOP, PHONE]) {
 
     test('every link can be seen when it has the keyboard, also coming back from the end', async ({ page }) => {
       await open(page, size);
+      // The page has no links until the download is back, so two are put where its links were.
+      await page.evaluate(async () => {
+        for (const place of ['.soon', '.note']) {
+          document.querySelector(place).append(' ', Object.assign(document.createElement('a'), { href: '/', textContent: 'link' }));
+        }
+        await window.drawn();
+      });
       const { end } = await walk(page);
       const count = await page.locator('a:visible').count();
+      expect(count).toBe(2);
       const uncovered = () => page.evaluate(async () => {
         await window.go(scrollY);
         const link = document.activeElement;
@@ -181,10 +189,10 @@ for (const size of [DESKTOP, PHONE]) {
       }
     });
 
-    test('the button is on the first screen, and the picture says what happens in it', async ({ page }) => {
+    test('the line about the download is on the first screen, and the picture says what happens in it', async ({ page }) => {
       await open(page, size);
-      const button = await page.locator('a.cta:visible').boundingBox();
-      expect(button.y + button.height).toBeLessThanOrEqual(size.height);
+      const line = await page.locator('.soon').boundingBox();
+      expect(line.y + line.height).toBeLessThanOrEqual(size.height);
       await expect(page.locator('.demo [role="img"]')).toHaveAccessibleName(/^Shipwatcher in the Mac menu bar: a list of runs\. As you scroll/);
     });
   });

@@ -1,6 +1,6 @@
 # Shipwatcher website
 
-The page for shipwatcher.app. The app itself is at https://github.com/AndiCoding/Shipwatcher. Plain HTML and CSS with two small scripts; there is no build step. The files in `public/` are exactly what gets published.
+The page for shipwatcher.app. Plain HTML and CSS with two small scripts; there is no build step. The files in `public/` are exactly what gets published.
 
 ## Run and test
 ```
@@ -17,14 +17,7 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 - The content policy allows no `style` attributes or inline scripts.
 - The run list is plain HTML in `index.html`, showing the finished state. `scroll.js` ties it to the scroll position: the list stays in place while the feature texts pass, and its runs go from queued through one failure to all passed. Nothing moves unless the visitor scrolls. The story is the `PLAN` table in `scroll.js`; its last state must match the HTML.
 - The finished page shows, with nothing pinned, without JavaScript, with reduced motion, with text at about 125% or larger, and in windows that are too low for the list and a text or narrower than 350px.
-- There are two buttons, of which one shows: the Mac download, and "See it on GitHub" for Windows, phones and tablets (chosen by `device.js`).
-
-## The app's repository address
-When it changes, replace it here and in:
-- `public/index.html` (the download and GitHub buttons and the "How to install it" link)
-- `tests/site.spec.js` (the `REPO` constant, which checks every GitHub link on the page and in `404.html`)
-
-The download button points to `releases/latest/download/Shipwatcher.dmg`, so every release needs a file with that name. "How to install it" ends in `#download`, so renaming that heading in the app's README breaks it.
+- There is no download until the next version: the app's repository is private, and a test keeps links to GitHub out of `public/`. `device.js` and the `.away` and `.get-mac` rules stay, to choose between the buttons when the download is back.
 
 ## Publishing
 The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:
