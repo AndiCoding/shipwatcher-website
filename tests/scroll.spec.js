@@ -29,6 +29,7 @@ function tools() {
       mode: ['side', 'stack'].find((mode) => document.querySelector('.story.pinned')?.classList.contains(mode)) || 'plain',
       rows: rows.map((li) => li.dataset.s),
       icon: demo.querySelector('.icon').dataset.s,
+      glow: demo.dataset.glow,
       words: demo.textContent.replace(/\s+/g, ' '),
       turn: demo.style.getPropertyValue('--turn'),
       heights: rows.map((li) => li.offsetHeight).join(),
@@ -146,6 +147,49 @@ for (const size of [DESKTOP, PHONE]) {
         expect(await page.evaluate(() => { window.watcher.disconnect(); return window.changes; })).toBe(0);
         expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
       }
+    });
+
+    test('the glow and every row show their own state, and only that', async ({ page }) => {
+      await open(page, size);
+      const { all, end, failed, rerun } = await walk(page);
+      expect(all.filter((at) => at.glow !== at.icon).map((at) => at.y)).toEqual([]);
+      const [blank, dark, soft, blue] = ['rgba(0, 0, 0, 0)', 'rgb(23, 25, 30)', 'rgb(163, 168, 179)', 'rgb(56, 217, 255)'];
+      // Of each state: the ring, the disc, the color of the time, and the sign.
+      const looks = {
+        queued: [soft, dark, soft, ''], run: [blue, dark, blue, ''],
+        ok: [blank, 'rgb(61, 255, 158)', soft, 'tick'], bad: [blank, 'rgb(255, 92, 108)', soft, 'cross'],
+      };
+      for (const at of [all[0], failed, rerun, end]) {
+        await go(page, at.y);
+        await settled(page);
+        const [glow, rows] = await page.evaluate(() => [
+          [...document.querySelectorAll('.halo')].filter((halo) => getComputedStyle(halo).opacity !== '0').map((halo) => halo.className),
+          [...document.querySelectorAll('.list li')].map((li) => {
+            const mark = li.querySelector('.mark');
+            const { borderRightColor, backgroundColor } = getComputedStyle(mark);
+            const signs = [...mark.querySelectorAll('svg')].filter((svg) => getComputedStyle(svg).display !== 'none').map((svg) => svg.getAttribute('class'));
+            return [borderRightColor, backgroundColor, getComputedStyle(li.querySelector('.age')).color, signs.join()];
+          }),
+        ]);
+        expect(glow, `at ${at.y}`).toEqual([`halo halo-${at.icon}`]);
+        expect(rows, `at ${at.y}`).toEqual(at.rows.map((state) => looks[state]));
+      }
+    });
+
+    test('with reduced motion nothing fades and the glow stays the same while scrolling', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, size);
+      const seen = await page.evaluate(async () => {
+        const looks = [];
+        for (let y = 0; y <= 3000; y += 250) {
+          const { icon, glow } = await window.go(y);
+          looks.push([icon, glow, document.getAnimations().length].join());
+        }
+        return [...new Set(looks)];
+      });
+      expect(seen).toEqual(['ok,ok,0']);
+      const fading = await page.evaluate(() => [...document.querySelectorAll('*')].filter((element) => getComputedStyle(element).transitionDuration !== '0s').length);
+      expect(fading).toBe(0);
     });
 
     test('passes axe in every state', async ({ page }) => {

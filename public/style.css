@@ -46,6 +46,8 @@ h2 { font-size: 2.75rem; line-height: 1.04; letter-spacing: -.008em; }
 h3 { font-size: 1.5rem; line-height: 1.15; }
 a { color: inherit; text-underline-offset: 4px; border-radius: 3px; overflow-wrap: anywhere; }
 a:focus-visible, summary:focus-visible { outline: 3px solid var(--run); outline-offset: 3px; }
+/* Tab scrolls far enough for the outline to be in view too. */
+a, summary { scroll-margin-block: 12px; }
 code { font-family: var(--mono); font-size: .85em; padding: .12em .4em; background: var(--well); border: 1px solid var(--line); border-radius: 5px; color: var(--ink); overflow-wrap: anywhere; }
 kbd { font-family: var(--mono); font-size: .8125em; padding: 2px 6px; border-radius: 5px; background: var(--raise-hi); color: var(--ink); border: 1px solid var(--line-hi); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 255, 255, .04); }
 
@@ -132,12 +134,13 @@ a[aria-disabled="true"] { cursor: not-allowed; text-decoration: none; }
 .halo-run { background: radial-gradient(56% 52% at 50% 42% in oklch, rgba(56, 217, 255, .15) 0%, rgba(56, 217, 255, .065) 36%, rgba(56, 217, 255, .018) 64%, transparent 86%); }
 .halo-bad { background: radial-gradient(56% 52% at 50% 42% in oklch, rgba(255, 92, 108, .17) 0%, rgba(255, 92, 108, .07) 36%, rgba(255, 92, 108, .02) 64%, transparent 86%); }
 
-.demo[data-s="ok"] .halo-ok,
-.demo[data-s="run"] .halo-run,
-.demo[data-s="bad"] .halo-bad { opacity: 1; }
-.demo[data-s="ok"] { --rim: rgba(61, 255, 158, .42); }
-.demo[data-s="run"] { --rim: rgba(56, 217, 255, .44); }
-.demo[data-s="bad"] { --rim: rgba(255, 92, 108, .48); }
+/* Not data-s: the status rules below would then reach every row in the list. */
+.demo[data-glow="ok"] .halo-ok,
+.demo[data-glow="run"] .halo-run,
+.demo[data-glow="bad"] .halo-bad { opacity: 1; }
+.demo[data-glow="ok"] { --rim: rgba(61, 255, 158, .42); }
+.demo[data-glow="run"] { --rim: rgba(56, 217, 255, .44); }
+.demo[data-glow="bad"] { --rim: rgba(255, 92, 108, .48); }
 
 .bar {
   position: relative;

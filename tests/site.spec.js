@@ -89,7 +89,7 @@ async function setStates(page, states, iconState) {
   await page.evaluate(([rows, own]) => {
     document.querySelectorAll('.list li').forEach((li, i) => { li.dataset.s = rows[i] || li.dataset.s; });
     document.querySelector('.demo .icon').dataset.s = own;
-    document.querySelector('.demo').dataset.s = own;
+    document.querySelector('.demo').dataset.glow = own;
   }, [states, iconState]);
   await page.waitForFunction(() => document.getAnimations().length === 0);
 }
@@ -497,6 +497,41 @@ test('the finished list says what the design says', async ({ page }) => {
     ['Update payment library', '1 h', 'chore/payment-library #31 billing'],
   ]);
 });
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  for (const url of PAGES) {
+    test(`${url} stays as it is for 3 seconds when left alone at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page, url);
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => {
+        window.changes = [];
+        new MutationObserver((list) => window.changes.push(...list.map((change) => `${change.type} ${change.target.nodeName}`)))
+          .observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      });
+      const before = await page.screenshot();
+      // Reads the page all the way through, so that something that changes and goes back is seen too.
+      const moving = await page.evaluate(async () => {
+        const seen = new Set();
+        const place = () => [...document.querySelectorAll('body *')].map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height, getComputedStyle(element).opacity].join();
+        }).join('|');
+        const first = place();
+        for (const end = performance.now() + 3000; performance.now() < end;) {
+          await new Promise(requestAnimationFrame);
+          if (document.getAnimations().length) seen.add('an animation');
+          if (scrollY) seen.add('scrolling');
+          if (place() !== first) seen.add('a place or size');
+        }
+        return [...seen];
+      });
+      expect(moving).toEqual([]);
+      expect(before.equals(await page.screenshot()), 'the picture is the same').toBe(true);
+      expect(await page.evaluate(() => window.changes)).toEqual([]);
+    });
+  }
+}
 
 for (const [name, options] of [['with reduced motion', { reducedMotion: 'reduce' }], ['without JavaScript', { javaScriptEnabled: false }]]) {
   test.describe(name, () => {
