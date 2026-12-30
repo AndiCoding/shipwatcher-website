@@ -251,6 +251,7 @@ test('all internal and external links lead to expected destinations', async ({ p
   for (const url of PAGES) {
     await page.goto(url);
     const links = await page.locator('a[href], link[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(links.length, url).toBeGreaterThan(0);
     for (const href of links) {
       if (href.startsWith('#')) {
         const id = href.slice(1);
@@ -292,6 +293,13 @@ test('clean URLs without trailing slash resolve on the local test server', async
   for (const url of ['/buy', '/help', '/terms']) {
     expect((await request.get(url)).status(), url).toBe(200);
   }
+});
+
+// A link there could lead visitors to "not found". The texts may name GitHub.com and api.github.com; the font licence may link.
+test('nothing the site publishes links to GitHub', () => {
+  const files = fs.readdirSync(PUBLIC, { recursive: true }).filter((file) => /\.(html|js|css|svg|json)$/i.test(file));
+  expect(files).toEqual(expect.arrayContaining(HTML_FILES.map((file) => path.normalize(file))));
+  expect(files.filter((file) => /github\.(com|io)\/|\/\/[^\s"'<>]*github|(href|src)\s*=\s*["']?[^"'\s>]*github/i.test(read(file).toString()))).toEqual([]);
 });
 
 test('an unknown address gets the 404 page, styled', async ({ page }) => {
@@ -361,14 +369,19 @@ test('forced colors leave the gap in the running icon open', async ({ page }) =>
 });
 
 test('focus keeps the corners of the buttons, and rounds text links', async ({ page }) => {
-  await open(page);
-  expect(await page.locator('.intro a.cta:visible').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('7px');
-  expect(await page.locator('.note a').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('3px');
+  // The 404 page's button works whatever the front page's do, and the link after it is a text link.
+  await open(page, '/404.html');
+  const focused = () => page.evaluate(() => [document.activeElement.className, getComputedStyle(document.activeElement).borderRadius]);
+  await page.locator('nav[aria-label="Primary"] a').last().focus();
+  await page.keyboard.press('Tab');
+  expect(await focused()).toEqual(['cta', '7px']);
+  await page.keyboard.press('Tab');
+  expect(await focused()).toEqual(['brand', '3px']);
 });
 
 test('the green button changes under the pointer', async ({ page }) => {
-  await open(page);
-  const cta = page.locator('.intro a.cta:visible').first();
+  await open(page, '/404.html');
+  const cta = page.locator('a.cta:visible').first();
   const color = () => cta.evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await color();
   await cta.hover();

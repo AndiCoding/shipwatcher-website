@@ -25,6 +25,7 @@ CI runs `npm ci` and `npm test` on every pull request and on pushes to `main` (`
 - The run list on `/` is plain HTML showing the finished state. `scroll.js` ties it to the scroll position: nothing moves unless the visitor scrolls.
 - The finished page shows, with nothing pinned, without JavaScript, with reduced motion, with text at about 125% or larger, and in windows that are too low for the list and a text or narrower than 350px.
 - There are two hero buttons on `/`, of which one shows: `Download for Mac` on Mac/other, and `See pricing` for Windows, phones and tablets (chosen by `device.js`).
+- A test keeps links to GitHub out of `public/`.
 
 ## Pausing sales (panic switch)
 To pause new licence purchases without updating the app:
