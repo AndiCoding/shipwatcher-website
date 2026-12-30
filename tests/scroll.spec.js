@@ -207,6 +207,7 @@ for (const size of [DESKTOP, PHONE]) {
       await open(page, size);
       const { end } = await walk(page);
       const count = await page.locator('a[href]:visible, summary:visible').count();
+      expect(count).toBe(20);
       const uncovered = () => page.evaluate(async () => {
         await window.go(scrollY);
         const link = document.activeElement;

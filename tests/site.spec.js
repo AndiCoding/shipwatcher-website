@@ -23,6 +23,8 @@ const OFF = {
   '/terms/': ['Polar customer portal', 'Manage licence'],
   '/404.html': ['Manage licence'],
 };
+// How many links and questions Tab stops at.
+const STOPS = { '/': 20, '/buy/': 13, '/help/': 22, '/terms/': 17, '/404.html': 12 };
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
@@ -210,12 +212,14 @@ test('has one heading, landmarks, the features, pricing and a described picture'
 test('shows where the keyboard is, on targets at least 24px high', async ({ page }) => {
   await open(page);
   const stops = await page.locator('a[href]:visible, summary:visible').count();
-  expect(stops).toBeGreaterThanOrEqual(6);
+  expect(stops).toBe(STOPS['/']);
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');
   }
-  for (const target of await page.locator('a.cta:visible, a.cta-soft:visible').all()) {
+  const buttons = page.locator('a.cta:visible, a.cta-soft:visible');
+  await expect(buttons).toHaveText(['Download for Mac', 'Download free trial', 'Buy a licence']);
+  for (const target of await buttons.all()) {
     expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(24);
   }
 });
@@ -292,11 +296,22 @@ for (const url of PAGES) {
       await expect(link).not.toHaveAttribute('href');
       await expect(link).not.toHaveAttribute('tabindex');
       const look = () => link.evaluate((element) => {
-        const { color, backgroundColor, borderColor, boxShadow, textDecorationLine, cursor } = getComputedStyle(element);
-        return { color, backgroundColor, borderColor, boxShadow, textDecorationLine, cursor };
+        const { color, backgroundColor, borderColor, boxShadow, textDecorationLine, textDecorationStyle, cursor } = getComputedStyle(element);
+        return { color, backgroundColor, borderColor, boxShadow, textDecorationLine, textDecorationStyle, cursor };
       });
       const before = await look();
-      expect(before).toMatchObject({ cursor: 'not-allowed', textDecorationLine: 'none' });
+      if (await link.evaluate((element) => element.matches('.cta, .cta-soft'))) {
+        expect(before).toMatchObject({ cursor: 'not-allowed', textDecorationLine: 'none' });
+      } else {
+        expect(before).toMatchObject({ cursor: 'not-allowed', textDecorationLine: 'underline', textDecorationStyle: 'dotted' });
+        // Told from the words around it, and from a link that works in the same place.
+        const others = await link.evaluate((element) => {
+          const works = document.querySelector(element.closest('footer') ? '.foot-links a[href]' : 'main :is(p, li) a[href]');
+          return [getComputedStyle(element.parentElement).color, getComputedStyle(works).color, getComputedStyle(works).textDecorationStyle];
+        });
+        expect(others.slice(0, 2)).not.toContain(before.color);
+        expect(others[2]).toBe('solid');
+      }
       // axe does not look at the contrast of what is disabled.
       const solid = before.backgroundColor.startsWith('rgb(');
       expect(contrast(before.color, solid ? before.backgroundColor : 'rgb(17, 18, 20)')).toBeGreaterThan(4.5);
@@ -311,6 +326,7 @@ for (const url of PAGES) {
     // From the top through every stop.
     await page.reload();
     const stops = await page.locator('a[href]:visible, summary:visible').count();
+    expect(stops).toBe(STOPS[url]);
     for (let i = 0; i < stops; i++) {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => document.activeElement.matches('a[href]:not([aria-disabled]), summary')), `Tab ${i + 1}`).toBe(true);
@@ -577,7 +593,32 @@ test('forced colors keep each status apart and the buttons in shape', async ({ p
     const style = getComputedStyle(cta);
     return style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1;
   }));
-  expect(borders.every(Boolean)).toBe(true);
+  expect(borders).toEqual([true, true, true, true]);
+});
+
+test('the price table breaks no word at 320px, and its row titles have the full width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page);
+  const { words, broken, narrow } = await page.evaluate(() => {
+    const table = document.querySelector('.compare');
+    const found = { words: 0, broken: [], narrow: [] };
+    const walker = document.createTreeWalker(table.tBodies[0], NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // A line may end after a hyphen, a dash or a slash.
+      for (const word of node.textContent.matchAll(/[^\s\-—/]+/g)) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        found.words += 1;
+        if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) found.broken.push(word[0]);
+      }
+    }
+    for (const title of table.querySelectorAll('tbody th')) if (title.offsetWidth < table.offsetWidth - 1) found.narrow.push(title.textContent);
+    return found;
+  });
+  expect(words).toBeGreaterThan(80);
+  expect(broken).toEqual([]);
+  expect(narrow).toEqual([]);
 });
 
 for (const colorScheme of ['light', 'dark']) {

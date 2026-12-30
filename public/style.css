@@ -64,12 +64,13 @@ kbd { font-family: var(--mono); font-size: .8125em; padding: 2px 6px; border-rad
 .top-nav a:hover, .top-nav a[aria-current="page"] { color: var(--ink); }
 .top-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
 
-main { overflow-x: clip; position: relative; }
+main { position: relative; }
 
 /* Subtle fading architectural grid behind the hero stage */
 .hero-grid {
   position: relative;
   isolation: isolate;
+  overflow-x: clip; /* only here, where main is as wide as the window: elsewhere it would cut outlines and glows */
 }
 .hero-grid::before {
   content: "";
@@ -110,8 +111,8 @@ main { overflow-x: clip; position: relative; }
 }
 .cta-soft[href]:hover { background: rgba(255, 255, 255, .075); border-color: rgba(255, 255, 255, .24); }
 /* Links and buttons that are off until the release: no href, so they do nothing and Tab passes them. */
-a[aria-disabled="true"] { cursor: not-allowed; text-decoration: none; }
-:is(.cta, .cta-soft)[aria-disabled="true"] { color: var(--soft); background: var(--raise-hi); border-color: var(--line); box-shadow: none; }
+a[aria-disabled="true"] { cursor: not-allowed; color: var(--dim); text-decoration: underline dotted; }
+:is(.cta, .cta-soft)[aria-disabled="true"] { text-decoration: none; color: var(--soft); background: var(--raise-hi); border-color: var(--line); box-shadow: none; }
 .quiet-link { font-size: .9375rem; color: var(--soft); }
 .quiet-link:hover { color: var(--ink); }
 .note { margin-top: 16px; max-width: 34em; font-size: .9375rem; color: var(--soft); }
@@ -226,7 +227,7 @@ a[aria-disabled="true"] { cursor: not-allowed; text-decoration: none; }
 [data-s="run"] :is(.mark, .dot) { border-color: var(--run); border-left-color: #0000; transform: rotate(var(--turn, 0deg)); }
 [data-s="run"] .age { color: var(--run); }
 [data-s="bad"] .why { display: inline; }
-li[data-s="bad"] { background: color-mix(in srgb, var(--bad) 10%, #0000); }
+.list li[data-s="bad"] { background: color-mix(in srgb, var(--bad) 10%, #0000); }
 
 .what { position: relative; grid-column: 1 / -1; margin-top: 112px; padding-top: 80px; }
 .what::before, .band::before {
@@ -456,7 +457,7 @@ dd { color: var(--soft); }
 }
 .option-box-hi { border-color: rgba(61, 255, 158, .32); }
 .option-box strong { display: block; font: 600 .875rem/1.4 var(--mono); color: var(--ink); }
-.option-box .price-num { font-size: 2.375rem; display: block; margin: 6px 0 4px; }
+.option-box .price-num { font-size: 2.375rem; display: block; margin: 6px 0 4px; color: var(--ink); }
 .option-box span { display: block; font-size: .875rem; color: var(--soft); }
 
 /* Open comparison table */
@@ -506,6 +507,7 @@ dd { color: var(--soft); }
   align-items: start;
   margin-top: 20px;
 }
+.buy-split + .prose-section { margin-top: 56px; }
 .buy-options { display: grid; gap: 16px; }
 .buy-option {
   display: flex;
@@ -520,7 +522,7 @@ dd { color: var(--soft); }
 .buy-option-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
 .buy-option h2 { font-size: 1.75rem; }
 .buy-option p { font-size: .9375rem; color: var(--soft); }
-.buy-option .cta, .buy-option .cta-soft { margin-top: 6px; width: 100%; }
+.buy-option .cta, .buy-option .cta-soft { margin-top: 6px; padding-inline: 8px; width: 100%; text-wrap: balance; }
 
 /* Panic switch for /buy/: set data-sales="paused" on <html> to pause sales without updating the app. */
 .paused-banner {
@@ -615,11 +617,11 @@ dd { color: var(--soft); }
 
 /* Shared compact utility footer */
 footer { border-top: 1px solid var(--line-soft); padding: 36px 0 44px; font-size: .9375rem; color: var(--soft); margin-top: 56px; }
-.foot-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px 32px; }
+.foot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .foot-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .foot-brand .brand { color: var(--ink); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.foot-links a { color: var(--soft); text-decoration: none; }
+.foot-links a[href] { color: var(--soft); text-decoration: none; }
 .foot-links a[href]:hover { color: var(--ink); text-decoration: underline; }
 .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft); font-size: .875rem; }
 
@@ -638,7 +640,7 @@ footer { border-top: 1px solid var(--line-soft); padding: 36px 0 44px; font-size
 }
 @media (max-width: 44em) {
   .compare thead { display: none; }
-  .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; width: 100%; }
+  .compare, .compare tbody, .compare tr, .compare tbody th, .compare td { display: block; width: 100%; }
   .compare tr { padding: 12px 0; border-top: 1px solid var(--line-soft); }
   .compare th, .compare td { border-top: none; padding: 3px 0; }
   .compare td::before { content: attr(data-label) ": "; font-family: var(--mono); font-size: .8125rem; color: var(--ink); }
@@ -711,6 +713,6 @@ footer { border-top: 1px solid var(--line-soft); padding: 36px 0 44px; font-size
   .mark, .dot { forced-color-adjust: none; --raise: Canvas; --on: Canvas; --soft: CanvasText; --run: CanvasText; --disc: CanvasText; }
   .dot { box-shadow: 0 0 0 2px Canvas; }
   .stack .demo { background: Canvas; }
-  a[aria-disabled="true"], :is(.cta, .cta-soft)[aria-disabled="true"], .foot-links a[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+  a[aria-disabled="true"], :is(.cta, .cta-soft)[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   .halo, .hero-grid::before, .pricing-stage::after { display: none; }
 }
