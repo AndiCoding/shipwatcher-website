@@ -4,10 +4,8 @@ const { execFileSync } = require('node:child_process');
 const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 
-// The one place in the tests for the repository address. See README.md when it moves.
-const REPO = 'https://github.com/AndiCoding/Shipwatcher';
-const DMG = `${REPO}/releases/latest/download/Shipwatcher.dmg`;
-const OPENING = `${REPO}#download`;
+// What stands where the download was, until the next version.
+const SOON = 'A new version is on its way, and the download comes back with it.';
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
@@ -178,17 +176,16 @@ test('has one heading, landmarks, the features and a described picture', async (
   await expect(page.getByRole('img', { name: /Shipwatcher in the Mac menu bar/ })).toHaveCount(1);
 });
 
+// The front page has no links until the download is back, so the buttons are checked on the 404 page.
 test('shows where the keyboard is, on targets at least 24px high', async ({ page }) => {
-  await open(page);
+  await open(page, '/404.html');
   const stops = await page.locator('a:visible').count();
-  expect(stops).toBeGreaterThanOrEqual(2);
+  expect(stops).toBe(1);
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');
   }
-  for (const target of await page.locator('a.cta:visible').all()) {
-    expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(24);
-  }
+  expect((await page.locator('a.cta').boundingBox()).height).toBeGreaterThanOrEqual(24);
 });
 
 test('has the metadata for search and shared links', async ({ page }) => {
@@ -229,28 +226,32 @@ test('the content policy allows only this site, with nothing inline', () => {
   }
 });
 
-test('links lead somewhere, and GitHub links lead to the app', async ({ page, request }) => {
-  const github = [];
+test('links lead to pages and files on this site', async ({ page, request }) => {
   for (const url of ['/', '/404.html']) {
     await page.goto(url);
     const links = await page.locator('a[href], link[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(links.length, url).toBeGreaterThan(0);
     for (const href of links) {
-      if (href.startsWith('https://github.com')) github.push(href);
-      else if (href.startsWith('/')) expect((await request.get(href)).status(), href).toBe(200);
+      if (/^\/(?!\/)/.test(href)) expect((await request.get(href)).status(), href).toBe(200);
       else expect(href).toBe('https://shipwatcher.app/');
     }
   }
-  expect([...new Set(github)].sort()).toEqual([REPO, OPENING, DMG].sort());
 });
 
-test('says it is an early release, for which Macs, and links to the install steps', async ({ page }) => {
+// The app's repository is private, so a link there would lead visitors to "not found". The font licence may mention GitHub.
+test('nothing the site publishes links to GitHub', () => {
+  const files = fs.readdirSync(PUBLIC, { recursive: true }).filter((file) => /\.(html|js|css|svg|json)$/i.test(file));
+  expect(files).toContain('index.html');
+  expect(files.filter((file) => /github\.com/i.test(read(file).toString()))).toEqual([]);
+});
+
+test('says it is an early release, for which Macs, and that a new version is on its way', async ({ page }) => {
   await open(page);
   // All of the text, so a note hidden on this device counts too.
   expect(await page.locator('body').textContent()).not.toMatch(/isn’t out yet|not released yet|can’t be downloaded|Shipwatcher is a Mac app/i);
-  const note = page.locator('.note');
-  // The exact text: why macOS blocks the app is explained in the app's README, not here.
-  await expect(note).toHaveText('Early release. Needs Apple silicon and macOS 14 or later. How to install it');
-  await expect(note.getByRole('link', { name: 'How to install it' })).toHaveAttribute('href', OPENING);
+  await expect(page.locator('.soon')).toHaveText(SOON);
+  await expect(page.locator('.note')).toHaveText('Early release. Needs Apple silicon and macOS 14 or later.');
+  await expect(page.locator('.intro a')).toHaveCount(0);
 });
 
 test('an unknown address gets the 404 page, styled', async ({ page }) => {
@@ -266,28 +267,27 @@ test('an unknown address gets the 404 page, styled', async ({ page }) => {
 });
 
 const agent = (system) => `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36`;
-const mac = { text: 'Download for Mac', href: DMG };
-const github = { text: 'See it on GitHub', href: REPO };
 const devices = [
-  { name: 'Mac', system: 'Macintosh; Intel Mac OS X 10_15_7', touch: 0, device: 'mac', want: mac },
-  { name: 'Windows', system: 'Windows NT 10.0; Win64; x64', touch: 0, device: 'windows', want: github },
-  { name: 'iPhone', system: 'iPhone; CPU iPhone OS 18_0 like Mac OS X', touch: 5, device: 'phone', want: github },
-  { name: 'iPad', system: 'Macintosh; Intel Mac OS X 10_15_7', touch: 5, device: 'phone', want: github },
-  { name: 'Android', system: 'Linux; Android 15; Pixel 9', touch: 5, device: 'phone', want: github },
-  { name: 'Linux', system: 'X11; Linux x86_64', touch: 0, device: 'other', want: mac },
-  { name: 'JavaScript off', system: 'Windows NT 10.0; Win64; x64', touch: 0, device: null, want: mac, javaScript: false },
+  { name: 'Mac', system: 'Macintosh; Intel Mac OS X 10_15_7', touch: 0, device: 'mac' },
+  { name: 'Windows', system: 'Windows NT 10.0; Win64; x64', touch: 0, device: 'windows' },
+  { name: 'iPhone', system: 'iPhone; CPU iPhone OS 18_0 like Mac OS X', touch: 5, device: 'phone' },
+  { name: 'iPad', system: 'Macintosh; Intel Mac OS X 10_15_7', touch: 5, device: 'phone' },
+  { name: 'Android', system: 'Linux; Android 15; Pixel 9', touch: 5, device: 'phone' },
+  { name: 'Linux', system: 'X11; Linux x86_64', touch: 0, device: 'other' },
+  { name: 'JavaScript off', system: 'Windows NT 10.0; Win64; x64', touch: 0, device: null, javaScript: false },
 ];
 
-for (const { name, system, touch, device, want, javaScript = true } of devices) {
+for (const { name, system, touch, device, javaScript = true } of devices) {
   test.describe(name, () => {
     test.use({ userAgent: agent(system), javaScriptEnabled: javaScript });
 
-    test('shows the right button', async ({ page }) => {
+    test('says a new version is on its way, with no button', async ({ page }) => {
       await page.addInitScript((points) => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => points }), touch);
       await page.goto('/');
-      const buttons = page.locator('a.cta:visible');
-      await expect(buttons).toHaveText([want.text]);
-      await expect(buttons).toHaveAttribute('href', want.href);
+      await expect(page.locator('.soon')).toBeVisible();
+      await expect(page.locator('.soon')).toHaveText(SOON);
+      await expect(page.locator('a.cta:visible')).toHaveCount(0);
+      // The download comes back with the next version, and will need to know the device.
       expect(await page.locator('html').getAttribute('data-device')).toBe(device);
     });
   });
@@ -320,7 +320,12 @@ test('forced colors leave the gap in the running icon open', async ({ page }) =>
 });
 
 test('focus keeps the corners of the buttons, and rounds text links', async ({ page }) => {
-  await open(page);
+  await open(page, '/404.html');
+  // No page has a text link until the download is back, so one is put there.
+  await page.evaluate(() => {
+    const link = Object.assign(document.createElement('a'), { href: '/', textContent: 'A text link' });
+    document.querySelector('main').append(link);
+  });
   const corners = () => page.evaluate(() => getComputedStyle(document.activeElement).borderRadius);
   await page.keyboard.press('Tab');
   expect(await corners()).toBe('7px');
@@ -329,7 +334,7 @@ test('focus keeps the corners of the buttons, and rounds text links', async ({ p
 });
 
 test('the green button changes under the pointer', async ({ page }) => {
-  await open(page);
+  await open(page, '/404.html');
   const cta = page.locator('a.cta:visible').first();
   const color = () => cta.evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await color();
@@ -428,11 +433,12 @@ test('forced colors keep each status apart and the buttons in shape', async ({ p
   expect(of('run')).toMatchObject({ border: 'solid true', gap: true, tick: false, cross: false });
   expect(of('ok')).toMatchObject({ gap: false, tick: true, cross: false });
   expect(of('bad')).toMatchObject({ gap: false, tick: false, cross: true });
+  await page.goto('/404.html');
   const borders = await page.locator('.cta').evaluateAll((all) => all.map((cta) => {
     const style = getComputedStyle(cta);
     return style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1;
   }));
-  expect(borders).toEqual([true, true]);
+  expect(borders).toEqual([true]);
 });
 
 for (const colorScheme of ['light', 'dark']) {
