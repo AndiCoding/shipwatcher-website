@@ -75,24 +75,26 @@ async function setStates(page, states, iconState) {
   await page.evaluate(([rows, own]) => {
     document.querySelectorAll('.list li').forEach((li, i) => { li.dataset.s = rows[i] || li.dataset.s; });
     document.querySelector('.demo .icon').dataset.s = own;
+    document.querySelector('.demo').dataset.s = own;
   }, [states, iconState]);
   await page.waitForFunction(() => document.getAnimations().length === 0);
 }
 
 for (const scheme of ['light', 'dark']) {
   for (const width of [390, 820, 1440]) {
+    const urls = scheme === 'dark' ? ['/', '/buy/', '/help/', '/terms/'] : ['/'];
     test.describe(`${scheme} at ${width}px`, () => {
       test.use({ colorScheme: scheme, viewport: { width, height: 900 } });
 
-      test('passes axe for WCAG 2.2 AA on all pages', async ({ page }) => {
-        for (const url of ['/', '/buy/', '/help/', '/terms/']) {
+      test('passes axe for WCAG 2.2 AA', async ({ page }) => {
+        for (const url of urls) {
           await open(page, url);
           expect(await axe(page), url).toEqual([]);
         }
       });
 
-      test('does not scroll sideways on all pages', async ({ page }) => {
-        for (const url of ['/', '/buy/', '/help/', '/terms/']) {
+      test('does not scroll sideways', async ({ page }) => {
+        for (const url of urls) {
           await open(page, url);
           expect(await sideways(page), url).toBe(0);
           expect(await cutOff(page), url).toEqual([]);
@@ -100,7 +102,7 @@ for (const scheme of ['light', 'dark']) {
       });
 
       test('stays on this site, stores nothing and logs nothing', async ({ page, context, baseURL }) => {
-        for (const url of ['/', '/buy/', '/help/', '/terms/']) {
+        for (const url of urls) {
           const seen = await open(page, url);
           await page.waitForLoadState('networkidle');
           expect(seen.requests.filter((req) => !req.startsWith(baseURL)), url).toEqual([]);

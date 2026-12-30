@@ -65,6 +65,7 @@
     });
     // The app's own rule: failed goes first, then running, otherwise passed.
     icon.dataset.s = ['bad', 'run', 'ok'].find((state) => states.includes(state));
+    demo.dataset.s = icon.dataset.s;
     clocks.forEach((node) => { node.textContent = pair((LAST_CLOCK - (END - now) * MINUTES) / 60); });
 
     // The bright text is the one nearest the level of the list, for as long as all of it can be seen.

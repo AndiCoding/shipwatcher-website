@@ -47,7 +47,10 @@ function tools() {
   window.walk = async (step) => {
     const seen = [];
     const last = document.documentElement.scrollHeight - innerHeight;
-    for (let y = 0; y <= last; y += step) seen.push(await window.go(y));
+    const story = document.querySelector('.story');
+    const storyEnd = story ? Math.min(last, Math.ceil(story.getBoundingClientRect().bottom + scrollY)) : last;
+    for (let y = 0; y <= storyEnd; y += step) seen.push(await window.go(y));
+    if (seen.at(-1)?.y < last) seen.push(await window.go(last));
     return seen;
   };
 }
