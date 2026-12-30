@@ -162,7 +162,7 @@ for (const size of [DESKTOP, PHONE]) {
     test('every link can be seen when it has the keyboard, also coming back from the end', async ({ page }) => {
       await open(page, size);
       const { end } = await walk(page);
-      const count = await page.locator('a:visible, summary:visible').count();
+      const count = await page.locator('a[href]:visible, summary:visible').count();
       const uncovered = () => page.evaluate(async () => {
         await window.go(scrollY);
         const link = document.activeElement;

@@ -34,12 +34,14 @@ To pause new licence purchases without updating the app:
 
 Existing licence keys and the Free tier continue working normally.
 
-## Updating live links before launch
-When the live Polar checkout links, public download repository, or support address are finalized, update them in:
-- `public/buy/index.html` (the two Polar checkout button `href`s and `#trial` download link)
-- `public/index.html` (hero `Download for Mac` button and footer/FAQ Polar portal links)
-- `public/help/index.html`, `public/terms/index.html`, `public/404.html` (Polar portal URL and support email)
-- `tests/site.spec.js` (`ALLOWED_EXTERNAL` and `mac.href` if the hero CTA points directly to a `.dmg`)
+## Links that are off until the release
+The buy and download buttons, and every link to the Polar customer portal (`Manage licence` in the footers too), are written as `<a role="link" aria-disabled="true">` without an `href`: they show, but do nothing. To turn one on, add its `href` and take away `role` and `aria-disabled`. They are in:
+- `public/index.html`: `Download for Mac`, `Download free trial`, `Buy a licence`, two portal links in the FAQ
+- `public/buy/index.html`: the two Polar checkout buttons, one portal link
+- `public/help/index.html`: three portal links; `public/terms/index.html`: one
+- all five pages: `Manage licence` in the footer
+
+Then update `OFF`, `ALLOWED_EXTERNAL` and `mac` in `tests/site.spec.js`. The `#trial` section of `/buy/` has a sentence about the download link that changes with it.
 
 ## Publishing
 The site runs on Azure Static Web Apps (Free plan), and `.github/workflows/ci.yml` publishes `public/` when the tests pass:

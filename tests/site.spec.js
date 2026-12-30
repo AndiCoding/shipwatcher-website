@@ -11,12 +11,18 @@ const ALLOWED_EXTERNAL = new Set([
   'https://shipwatcher.app/buy/',
   'https://shipwatcher.app/help/',
   'https://shipwatcher.app/terms/',
-  'https://polar.sh/shipwatcher',
-  'https://polar.sh/shipwatcher/portal',
   'https://polar.sh/legal/checkout-buyer-terms',
   'https://polar.sh/legal/privacy',
   'mailto:support@shipwatcher.app',
 ]);
+// What is off until the release, in reading order. A link that gets its address is taken out of here.
+const OFF = {
+  '/': ['Download for Mac', 'Download free trial', 'Buy a licence', 'Polar customer portal', 'Polar customer portal', 'Manage licence'],
+  '/buy/': ['Buy 1-device licence — $5', 'Buy 5-device licence — $10', 'Polar customer portal', 'Manage licence'],
+  '/help/': ['Polar customer portal', 'Polar customer portal', 'Polar customer portal', 'Manage licence'],
+  '/terms/': ['Polar customer portal', 'Manage licence'],
+  '/404.html': ['Manage licence'],
+};
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = (file) => fs.readFileSync(path.join(PUBLIC, file));
@@ -65,6 +71,14 @@ const cutOff = (page) => page.evaluate(() => {
 const axe = async (page) => {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
+};
+
+// The contrast between two colors, each as "rgb(…)".
+const contrast = (...colors) => {
+  const [low, high] = colors.map((color) => color.match(/\d+/g).slice(0, 3)
+    .map((part) => part / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0)).sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
 };
 
 const rowStates = (page) => page.locator('.list li').evaluateAll((all) => all.map((li) => li.dataset.s));
@@ -177,10 +191,7 @@ test('the running ring stands out from the dark menu bar', async ({ page }) => {
     ring: getComputedStyle(dot).borderRightColor,
     bar: getComputedStyle(dot.closest('.bar')).backgroundColor,
   }));
-  const light = (color) => color.match(/\d+/g).slice(0, 3)
-    .map((part) => part / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
-  expect((light(ring) + 0.05) / (light(bar) + 0.05)).toBeGreaterThan(4.5);
+  expect(contrast(ring, bar)).toBeGreaterThan(4.5);
 });
 
 test('has one heading, landmarks, the features, pricing and a described picture', async ({ page }) => {
@@ -198,7 +209,7 @@ test('has one heading, landmarks, the features, pricing and a described picture'
 
 test('shows where the keyboard is, on targets at least 24px high', async ({ page }) => {
   await open(page);
-  const stops = await page.locator('a:visible, summary:visible').count();
+  const stops = await page.locator('a[href]:visible, summary:visible').count();
   expect(stops).toBeGreaterThanOrEqual(6);
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
@@ -257,14 +268,63 @@ test('all internal and external links lead to expected destinations', async ({ p
         const id = href.slice(1);
         await expect(page.locator(`[id="${id}"]`), `${url} -> ${href}`).toHaveCount(1);
       } else if (href.startsWith('/')) {
-        const [pathname] = href.split('#');
-        expect((await request.get(pathname)).status(), `${url} -> ${href}`).toBe(200);
+        const [pathname, id] = href.split('#');
+        const answer = await request.get(pathname);
+        expect(answer.status(), `${url} -> ${href}`).toBe(200);
+        if (id) expect(await answer.text(), `${url} -> ${href}`).toContain(`id="${id}"`);
       } else {
         expect(ALLOWED_EXTERNAL.has(href), `${url} -> ${href}`).toBe(true);
       }
     }
   }
 });
+
+for (const url of PAGES) {
+  test(`what is not out yet is shown, but cannot be used, on ${url}`, async ({ page }) => {
+    await open(page, url);
+    await page.evaluate(() => { for (const answer of document.querySelectorAll('details')) answer.open = true; });
+    const off = page.locator('a:not([href]), [aria-disabled]');
+    await expect(off).toHaveText(OFF[url]);
+    for (const link of await off.all()) {
+      await expect(link).toBeVisible();
+      await expect(link).toHaveRole('link');
+      await expect(link).toBeDisabled();
+      await expect(link).not.toHaveAttribute('href');
+      await expect(link).not.toHaveAttribute('tabindex');
+      const look = () => link.evaluate((element) => {
+        const { color, backgroundColor, borderColor, boxShadow, textDecorationLine, cursor } = getComputedStyle(element);
+        return { color, backgroundColor, borderColor, boxShadow, textDecorationLine, cursor };
+      });
+      const before = await look();
+      expect(before).toMatchObject({ cursor: 'not-allowed', textDecorationLine: 'none' });
+      // axe does not look at the contrast of what is disabled.
+      const solid = before.backgroundColor.startsWith('rgb(');
+      expect(contrast(before.color, solid ? before.backgroundColor : 'rgb(17, 18, 20)')).toBeGreaterThan(4.5);
+      await link.hover();
+      expect(await look()).toEqual(before);
+      const address = page.url();
+      await link.click({ force: true });
+      expect(page.url()).toBe(address);
+    }
+    expect(await axe(page)).toEqual([]);
+
+    // From the top through every stop.
+    await page.reload();
+    const stops = await page.locator('a[href]:visible, summary:visible').count();
+    for (let i = 0; i < stops; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement.matches('a[href]:not([aria-disabled]), summary')), `Tab ${i + 1}`).toBe(true);
+    }
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    const gray = await off.last().evaluate((element) => {
+      const probe = document.body.appendChild(document.createElement('p'));
+      probe.style.color = 'GrayText';
+      return [getComputedStyle(element).color, getComputedStyle(probe).color];
+    });
+    expect(gray[0]).toBe(gray[1]);
+  });
+}
 
 test('buy page supports the sales-paused panic switch cleanly', async ({ page }) => {
   await open(page, '/buy/');
@@ -315,7 +375,7 @@ test('an unknown address gets the 404 page, styled', async ({ page }) => {
 });
 
 const agent = (system) => `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36`;
-const mac = { text: 'Download for Mac', href: '/buy/#trial' };
+const mac = { text: 'Download for Mac', href: null }; // off until the release
 const away = { text: 'See pricing', href: '/buy/' };
 const devices = [
   { name: 'Mac', system: 'Macintosh; Intel Mac OS X 10_15_7', touch: 0, device: 'mac', want: mac },
@@ -336,7 +396,7 @@ for (const { name, system, touch, device, want, javaScript = true } of devices) 
       await page.goto('/');
       const buttons = page.locator('.intro a.cta:visible');
       await expect(buttons).toHaveText([want.text]);
-      await expect(buttons).toHaveAttribute('href', want.href);
+      expect(await buttons.getAttribute('href')).toBe(want.href);
       expect(await page.locator('html').getAttribute('data-device')).toBe(device);
     });
   });
